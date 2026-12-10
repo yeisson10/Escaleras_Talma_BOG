@@ -1,0 +1,10 @@
+# Salidas del extractor: NO se suben a main (data.json va a la rama "datos")
+proveo/unidades.json
+proveo/live_feed.jsonl
+proveo/*.csv
+proveo/data.json
+proveo/data.json.tmp
+proveo/error_*
+__pycache__/
+.vercel
+.env*

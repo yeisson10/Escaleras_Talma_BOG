@@ -1,0 +1,5 @@
+# Dependencias del extractor (GitHub Actions las instala en cada corrida).
+# Versiones fijas para que una actualización no rompa el robot sin aviso.
+playwright==1.65.3
+requests==2.34.2
+websocket-client==1.9.2
