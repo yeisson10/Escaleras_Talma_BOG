@@ -1,0 +1,120 @@
+{
+  "_ayuda": "Reglas oficiales de Operaciones BOG (2026-12-10). Orden de evaluación: forzar -> excluir_bodu -> carro_escalera -> escalera_tiro. Una unidad cae en la primera clase cuya regla cumpla. 'tipos' compara el tipo de proveo exacto (sin importar mayúsculas). 'regex_nombre' son expresiones regulares sobre unitName (sin importar mayúsculas). Edita aquí, no en el código.",
+  "filtro_geografico": {
+    "_nota": "Se aplica ANTES de clasificar. Unidad con posición fuera del cuadro = se ignora por completo (no cuenta como tiro, carro ni bodu). Queda listada en auditoria_fuera_bog.csv.",
+    "bbox_bog": {
+      "min_lat": 4.6,
+      "max_lat": 4.8,
+      "min_lon": -74.2,
+      "max_lon": -74.1
+    },
+    "_nota_sin_posicion": "'excluir' = una unidad sin coordenadas no cuenta (no se puede confirmar que esté en BOG); queda en auditoria_sin_posicion.csv. 'incluir' = cuenta igual.",
+    "sin_posicion": "excluir"
+  },
+  "excluir_bodu": {
+    "_nota": "Carro escaleras B-787 (Bodus): TST 10 al TST 15. NO cuentan.",
+    "tipos": [],
+    "regex_nombre": [
+      "^\\s*TST[\\s_-]*0?1[0-5](?!\\d)"
+    ],
+    "unit_ids": []
+  },
+  "carro_escalera": {
+    "_nota": "Carro escaleras A-320: TST 16 al TST 25 (cualquier TST que no sea 10-15, porque esos se excluyen antes). Tipo en proveo: Stairs.",
+    "tipos": [],
+    "regex_nombre": [
+      "^\\s*TST[\\s_-]*\\d+"
+    ],
+    "unit_ids": []
+  },
+  "escalera_tiro": {
+    "_nota": "Escaleras de tiro: tipo Nomo_PS, o nombre que empieza con AESC (01-20) o LEA (058-081).",
+    "tipos": [
+      "Nomo_PS"
+    ],
+    "regex_nombre": [
+      "^\\s*AESC",
+      "^\\s*LEA"
+    ],
+    "unit_ids": []
+  },
+  "forzar": {
+    "_ayuda": "unitId (como texto) -> 'carro_escalera' | 'escalera_tiro' | 'excluir'. Para casos puntuales.",
+    "unit_ids": {}
+  },
+  "data_json": {
+    "_ayuda": "Genera data.json para la pantalla CCO. Mientras no haya vuelos reales (FIS_STAND), los vuelos y la asignación de escaleras a posiciones son SIMULADOS con la regla de doble escalera. Las escaleras (nombres, tipo, lat/lon) sí son reales.",
+    "salida": "data.json",
+    "simular_vuelos": true,
+    "ocupacion": 0.6,
+    "anticipacion_min": 15,
+    "faltante_prob": 0.12,
+    "zonas": {
+      "100s": {
+        "posiciones": [
+          "101-107"
+        ],
+        "requiere": 2
+      },
+      "echos": {
+        "posiciones": [
+          "E1-E28"
+        ],
+        "requiere": 2
+      },
+      "60s": {
+        "posiciones": [
+          "62-68"
+        ],
+        "requiere": 2
+      }
+    },
+    "posiciones_compartidas": [
+      [
+        "E6",
+        "E7"
+      ],
+      [
+        "E8",
+        "E9"
+      ],
+      [
+        "E15",
+        "E15A",
+        "E15B"
+      ]
+    ],
+    "aerolineas": [
+      "AV",
+      "AV",
+      "AV",
+      "LA",
+      "CM",
+      "JA",
+      "P5"
+    ],
+    "aeronaves": [
+      "A320",
+      "A320",
+      "A319",
+      "A321",
+      "A320N"
+    ],
+    "aeropuertos": [
+      "MDE",
+      "CTG",
+      "CLO",
+      "BAQ",
+      "SMR",
+      "BGA",
+      "PEI",
+      "ADZ",
+      "CUC",
+      "PSO",
+      "MTR",
+      "EYP",
+      "LET",
+      "NVA"
+    ]
+  }
+}

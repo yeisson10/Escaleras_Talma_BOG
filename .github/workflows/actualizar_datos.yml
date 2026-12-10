@@ -1,0 +1,87 @@
+name: Actualizar datos de escaleras
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"     # cada 5 min (mínimo de GitHub; en la práctica se atrasa 5-15 min)
+  workflow_dispatch:           # botón "Run workflow" para correrlo a mano
+
+permissions:
+  contents: write              # para poder subir data.json a la rama "datos"
+
+concurrency:                   # nunca dos corridas a la vez: si una se demora, la siguiente espera
+  group: actualizar-datos
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v5
+
+      - name: Instalar Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Versión de Playwright
+        id: pw
+        run: echo "version=$(python -c 'import importlib.metadata as m; print(m.version("playwright"))')" >> "$GITHUB_OUTPUT"
+
+      # El navegador (~150 MB) se guarda en caché: solo se descarga cuando cambia la versión
+      - name: Caché del navegador Chromium
+        id: cache-pw
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+
+      - name: Instalar Chromium (primera vez o versión nueva)
+        if: steps.cache-pw.outputs.cache-hit != 'true'
+        run: playwright install --with-deps chromium
+
+      - name: Instalar solo librerías del sistema (Chromium ya estaba en caché)
+        if: steps.cache-pw.outputs.cache-hit == 'true'
+        run: playwright install-deps chromium
+
+      - name: Extraer unidades de proveo
+        working-directory: proveo
+        env:
+          PROVEO_USER: ${{ secrets.PROVEO_USER }}
+          PROVEO_PASS: ${{ secrets.PROVEO_PASS }}
+        run: python proveo_extractor.py --out unidades.json
+
+      - name: Filtrar escaleras y generar data.json
+        working-directory: proveo
+        run: python filtrar_escaleras.py unidades.json config_escaleras.json
+
+      # data.json va a la rama "datos" (no a main). Siempre es UN solo commit que se
+      # reemplaza: el repo no crece y Vercel no redespliega (vercel.json apaga esa rama).
+      - name: Publicar data.json en la rama "datos"
+        working-directory: proveo
+        env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          python -c "import json; json.load(open('data.json', encoding='utf-8'))"   # no publicar un JSON roto
+          if git fetch -q --depth=1 origin datos 2>/dev/null \
+             && git show FETCH_HEAD:data.json > /tmp/anterior.json 2>/dev/null \
+             && cmp -s /tmp/anterior.json data.json; then
+            echo "data.json no cambió: no hago commit."
+            exit 0
+          fi
+          printf '{"git":{"deploymentEnabled":false}}\n' > /tmp/vercel.json
+          blob_data=$(git hash-object -w data.json)
+          blob_vercel=$(git hash-object -w /tmp/vercel.json)
+          tree=$(printf '100644 blob %s\tdata.json\n100644 blob %s\tvercel.json\n' "$blob_data" "$blob_vercel" | git mktree)
+          commit=$(git commit-tree "$tree" -m "datos $(date -u +%Y-%m-%dT%H:%MZ)")
+          git push -q -f origin "$commit:refs/heads/datos"
+          echo "Publicado data.json en la rama datos ($commit)"

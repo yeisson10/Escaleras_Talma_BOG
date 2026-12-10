@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOG - Control de Escaleras</title>
+<meta name="claude:search" content="Pantalla de control 24/7 con modo claro y oscuro para un centro de control de operaciones aeroportuario, pensada para una TV sin mouse: todo cabe en una pantalla sin scroll. Cada posición remota muestra el vuelo que llega con su origen y hora, el que sale con su destino y hora, y las escaleras asignadas contra las requeridas, con semáforo rojo intermitente, verde y azul y alarma sonora con silencio. Tiene vista de cuadros y vista de mapa 2D del aeropuerto por zonas, con las escaleras moviéndose, su recorrido y hacia dónde van. Usa datos de prueba simulados.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="bar">
+  <div class="brand">
+    <h1 id="titulo">BOG - Control de Escaleras</h1>
+    <div class="meta">
+      <span id="upd" class="upd">Última actualización: --:--:--</span>
+      <span id="src" class="src" hidden>Datos de prueba</span>
+    </div>
+  </div>
+  <div class="sum" id="sum" aria-live="polite"></div>
+  <ul class="ley" aria-label="Leyenda">
+    <li><i class="d d-def"></i>Faltan escaleras</li>
+    <li><i class="d d-ok"></i>Completa</li>
+    <li><i class="d d-res"></i>Restringida (1 escalera)</li>
+    <li><i class="d d-prox"></i>Avión por llegar</li>
+    <li><i class="d d-lib"></i>Libre</li>
+  </ul>
+  <div class="right">
+    <div class="seg" role="group" aria-label="Vista">
+      <button type="button" data-v="cuadros" aria-pressed="true">Cuadros</button>
+      <button type="button" data-v="mapa" aria-pressed="false">Mapa</button>
+    </div>
+    <button id="tema" class="opc tema" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18V3z"/><path d="M12 3a9 9 0 0 1 0 18" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      <span id="tema-txt">Auto</span>
+    </button>
+    <span id="clock" class="clock">--:--</span>
+    <button id="mute" class="mute" type="button" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path id="mute-ico" d=""/></svg>
+      <span id="mute-txt">Sonido activo</span>
+    </button>
+    <button id="opc" class="opc" type="button" aria-label="Opciones" title="Opciones">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+    </button>
+  </div>
+</header>
+
+<section id="alerta" class="alerta vacia"></section>
+<div id="aviso" class="aviso" role="alert" hidden></div>
+<section id="conexion" class="conexion" role="alert" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2V9h2v4z"/></svg>
+  <h2>Error de conexión</h2>
+  <p class="cx-d">No se pudo leer data.json.</p>
+  <p class="cx-t"></p>
+  <button id="reintentar" class="go" type="button">Reintentar ahora</button>
+</section>
+<main id="zonas" class="zonas"></main>
+<main id="mapa" class="mapa" hidden></main>
+
+<div id="panel" class="veil" role="dialog" aria-modal="true" aria-labelledby="panel-t" hidden>
+  <div class="veil-box izq">
+    <h2 id="panel-t">Opciones</h2>
+    <button id="probar" class="lnk" type="button">Probar alarma</button>
+    <p>Probar con mi propio JSON (mismo formato de <code>data/estado.json</code>). Detiene la simulación hasta recargar.</p>
+    <textarea id="json" rows="7" spellcheck="false"></textarea>
+    <div class="fila"><button id="aplicar" class="lnk" type="button">Aplicar</button><span id="json-err" class="err"></span></div>
+    <button id="cerrar" class="go" type="button">Cerrar</button>
+  </div>
+</div>
+
+<div id="veil" class="veil" role="dialog" aria-modal="true" aria-labelledby="veil-t">
+  <div class="veil-box">
+    <svg class="veil-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+    <h2 id="veil-t">Activar la pantalla con sonido</h2>
+    <p>El navegador no deja sonar alarmas hasta que alguien toque la pantalla una vez. Toca el botón para iniciar el monitoreo con alarma.</p>
+    <button id="activar" class="go" type="button">Activar con sonido</button>
+    <button id="sin-son" class="lnk" type="button">Continuar en silencio</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="mapa-bog.js"></script>
+<script src="mapa.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
