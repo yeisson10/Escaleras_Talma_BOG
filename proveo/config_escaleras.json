@@ -43,7 +43,7 @@
     "unit_ids": {}
   },
   "data_json": {
-    "_ayuda": "Genera data.json para la pantalla CCO. Mientras no haya vuelos reales (FIS_STAND), los vuelos y la asignación de escaleras a posiciones son SIMULADOS con la regla de doble escalera. Las escaleras (nombres, tipo, lat/lon) sí son reales.",
+    "_ayuda": "Genera data.json para la pantalla CCO. Las escaleras (nombres, tipo, lat/lon) son reales. Los vuelos salen de FIS_STAND según 'vuelos_reales'; si ahí la fuente es 'simulado' (o 'auto' sin FIS_STAND listo), se simulan con estas reglas y la pantalla muestra 'Vuelos simulados'.",
     "salida": "data.json",
     "simular_vuelos": true,
     "ocupacion": 0.6,
@@ -116,5 +116,112 @@
       "LET",
       "NVA"
     ]
+  },
+  "vuelos_reales": {
+    "_ayuda": "Vuelos reales por posición desde el mensaje FIS_STAND del WebSocket liveFeed. fuente: 'fis_stand' = siempre reales; 'auto' = reales solo cuando llegan FIS_STAND legibles (últimas auto_horas_sin_fis horas) Y hay coordenadas_posiciones, si no simula; 'simulado' = siempre simulado.",
+    "fuente": "auto",
+    "auto_horas_sin_fis": 2,
+    "estado_archivo": "fis_estado.json",
+    "solo_posiciones_de_zonas": true,
+    "margen_tras_salida_min": 20,
+    "olvidar_sin_noticias_horas": 6,
+    "utc_offset_si_sin_zona": -5,
+    "deducir_en_posicion_por_hora": false,
+    "_ayuda_campos": "POR CONFIRMAR con 'python fis_stand.py --diagnostico 60'. Cada campo es una lista de rutas dentro del mensaje (ej. data.pk.stand); se usa la primera que traiga valor. Solo data.pk.stand está confirmado; el resto son nombres probables. Horas: epoch (s o ms) o texto ISO; sin zona se asume utc_offset_si_sin_zona. en_posicion = cualquier valor no vacío lo marca en posición (además de llegada_real).",
+    "campos": {
+      "posicion": [
+        "data.pk.stand",
+        "data.stand"
+      ],
+      "aeronave": [
+        "data.aircraftType",
+        "data.acType",
+        "data.arrival.aircraftType",
+        "data.departure.aircraftType"
+      ],
+      "matricula": [
+        "data.registration",
+        "data.aircraftRegistration",
+        "data.arrival.registration"
+      ],
+      "aerolinea_llegada": [
+        "data.arrival.airline",
+        "data.arrAirline"
+      ],
+      "vuelo_llegada": [
+        "data.arrival.flightNumber",
+        "data.arrival.flightNo",
+        "data.arrFlightNumber",
+        "data.arrFlight"
+      ],
+      "origen": [
+        "data.arrival.origin",
+        "data.arrival.from",
+        "data.origin",
+        "data.arrOrigin"
+      ],
+      "llegada_programada": [
+        "data.arrival.sta",
+        "data.arrival.scheduled",
+        "data.sta"
+      ],
+      "llegada_estimada": [
+        "data.arrival.eta",
+        "data.arrival.estimated",
+        "data.eta"
+      ],
+      "llegada_real": [
+        "data.arrival.ata",
+        "data.arrival.onBlock",
+        "data.ata",
+        "data.onBlock"
+      ],
+      "aerolinea_salida": [
+        "data.departure.airline",
+        "data.depAirline"
+      ],
+      "vuelo_salida": [
+        "data.departure.flightNumber",
+        "data.departure.flightNo",
+        "data.depFlightNumber",
+        "data.depFlight"
+      ],
+      "destino": [
+        "data.departure.destination",
+        "data.departure.to",
+        "data.destination",
+        "data.depDestination"
+      ],
+      "salida_programada": [
+        "data.departure.std",
+        "data.departure.scheduled",
+        "data.std"
+      ],
+      "salida_estimada": [
+        "data.departure.etd",
+        "data.departure.estimated",
+        "data.etd"
+      ],
+      "salida_real": [
+        "data.departure.atd",
+        "data.departure.offBlock",
+        "data.atd",
+        "data.offBlock"
+      ],
+      "en_posicion": [],
+      "transito_mixto": []
+    },
+    "alias_posiciones": {
+      "_ejemplo": "RMT101 -> 101; borrar esta línea"
+    },
+    "limpiar_posicion_regex": [],
+    "_ayuda_coordenadas": "lat/lon del centro de cada posición (Google Maps satelital: clic derecho > copiar coordenadas). Una escalera a menos de radio_escalera_m de una posición cuenta como asignada a ella. Sin coordenadas, ninguna escalera queda asignada.",
+    "radio_escalera_m": 40,
+    "coordenadas_posiciones": {
+      "_ejemplo_101": [
+        4.0,
+        -74.0
+      ]
+    }
   }
 }
