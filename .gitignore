@@ -1,6 +1,9 @@
 # Salidas del extractor: NO se suben a main (data.json va a la rama "datos")
 proveo/unidades.json
 proveo/live_feed.jsonl
+proveo/fis_crudo.jsonl
+proveo/fis_estado.json
+proveo/*.tmp
 proveo/*.csv
 proveo/data.json
 proveo/data.json.tmp

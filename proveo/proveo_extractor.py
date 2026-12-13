@@ -25,6 +25,8 @@ Uso:
     export PROVEO_USER=...  PROVEO_PASS=...
     python proveo_extractor.py               # snapshot -> unidades.json
     python proveo_extractor.py --live 60     # además escucha el WebSocket 60 s
+    python proveo_extractor.py --fis 20      # además guarda en unidades.json los FIS_STAND
+                                             # (vuelos por posición) de 20 s de WebSocket
 
 Nunca pongas usuario/clave en el código: usa variables de entorno o GitHub Secrets.
 """
@@ -250,14 +252,27 @@ def main():
     ap.add_argument("--live", type=int, default=0, help="segundos escuchando el WebSocket")
     ap.add_argument("--out", default="unidades.json")
     ap.add_argument("--ver", action="store_true", help="navegador visible (depurar login)")
+    ap.add_argument("--fis", type=int, default=0,
+                    help="segundos escuchando FIS_STAND (vuelos por posición); van a unidades.json")
+    ap.add_argument("--fis-crudo", default=None,
+                    help="además guarda TODOS los mensajes del WebSocket en este JSONL (diagnóstico)")
     a = ap.parse_args()
 
     token = obtener_token(os.environ["PROVEO_USER"], os.environ["PROVEO_PASS"], headless=not a.ver)
     data = snapshot(token)
+    if a.fis:
+        from fis_stand import escuchar_fis
+        try:
+            data["fis_stand"] = escuchar_fis(token, a.fis, crudo=a.fis_crudo)
+        except Exception as e:
+            # Sin vuelos no se detiene el robot: filtrar_escaleras.py usa el estado anterior.
+            print(f"Aviso: no se pudo leer FIS_STAND ({type(e).__name__})", file=sys.stderr)
+            data["fis_stand_error"] = type(e).__name__
+        print(f"FIS_STAND capturados: {len(data.get('fis_stand', []))}")
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
     print(f"Snapshot guardado en {a.out}")
-    print(json.dumps({k: describir(v) for k, v in data.items() if k != "capturado"},
+    print(json.dumps({k: describir(v) for k, v in data.items() if k not in ("capturado", "fis_stand")},
                      ensure_ascii=False, indent=1)[:4000])
 
     if a.live:
