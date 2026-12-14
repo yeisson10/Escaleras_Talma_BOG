@@ -13,7 +13,10 @@ module.exports = async (req, res) => {
   const rama = process.env.DATA_BRANCH || 'datos';
   const ruta = process.env.DATA_PATH || 'data.json';
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-store');
+  // Nunca cachear: ni el navegador, ni la CDN de Vercel, ni proxies intermedios.
+  res.setHeader('Cache-Control', 'no-store, max-age=0');
+  res.setHeader('CDN-Cache-Control', 'no-store');
+  res.setHeader('Vercel-CDN-Cache-Control', 'no-store');
 
   if (!repo) {
     res.statusCode = 500;
@@ -22,13 +25,14 @@ module.exports = async (req, res) => {
   const headers = {
     Accept: 'application/vnd.github.raw+json',
     'User-Agent': 'cco-escaleras',
-    'X-GitHub-Api-Version': '2022-11-28'
+    'X-GitHub-Api-Version': '2022-11-28',
+    'Cache-Control': 'no-cache'
   };
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
 
   try {
     const url = `https://api.github.com/repos/${repo}/contents/${encodeURIComponent(ruta)}?ref=${encodeURIComponent(rama)}`;
-    const r = await fetch(url, { headers });
+    const r = await fetch(url, { headers, cache: 'no-store' });
     if (!r.ok) {
       res.statusCode = 502;
       return res.end(JSON.stringify({ error: `GitHub respondió ${r.status} al leer ${ruta} (rama ${rama})` }));

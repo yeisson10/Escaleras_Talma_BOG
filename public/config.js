@@ -20,7 +20,7 @@ window.CCO_CONFIG = {
     // data.json de la rama "datos" del repo (la actualiza GitHub Actions cada ~5 min).
     // En el PC (python -m http.server) sigue leyendo el data.json local.
     fuente: /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "data.json" : "/api/data",
-    refresco_seg: 30,
+    refresco_seg: 60,               // cada cuánto la pantalla consulta /api/data
     vencidos_min: 15                 // el cron de GitHub suele atrasarse 5-15 min: avisar solo pasado esto
   },
 
