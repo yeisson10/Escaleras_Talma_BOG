@@ -271,8 +271,8 @@ function aplicar(d, forzar){
     e.clave = clave; e.grupo = MIEMBROS[clave] || null;
     return e;
   }) }));
-  const f = evals.flatMap(g => g.items).map(e => [e.pos, e.estado, e.asig, e.req, e.camino, e.v?.salida?.vuelo, e.mLlega].join(':')).join('|');
-  if (forzar || f !== firma) { firma = f; render(); }
+  const f = evals.flatMap(g => g.items).map(e => [e.pos, e.estado, e.asig, e.req, e.camino, e.v?.salida?.vuelo, e.mLlega, (e.v?.escaleras || []).join(',')].join(':')).join('|');
+  if (forzar || f !== firma) { firma = f; render(); refrescarTip(); }
   window.CCOMapa?.actualizar?.();
   revisarAlarma(true);
 }
@@ -300,7 +300,8 @@ function card(e){
   const v = e.v || {};
   const fila = (t, f, c) => f ? `<div class="fl"><span class="t">${t}</span><b>${esc(f.vuelo)}</b><span class="c">${esc(c)}</span><span class="h">${hm(f.hora)}</span></div>` : '';
   const chip = e.estado === 'lib' && !e.asig ? '' : `<span class="esc">${ICO_ESC}${e.asig}/${e.req}</span>`;
-  return `<article class="card s-${e.estado}" id="p-${esc(e.pos)}"
+  const lista = (v.escaleras || []).join(', ');
+  return `<article class="card s-${e.estado}" id="p-${esc(e.pos)}"${lista ? ` data-esc="${esc(lista)}"` : ''}
     aria-label="Posición ${esc(e.pos)}, ${ETQ[e.estado]}, escaleras ${e.asig} de ${e.req}"><div class="in">
     <div class="top"><span class="pos">${esc(e.pos)}${e.grupo ? `<small class="gr">${e.grupo.map(esc).join('·')}</small>` : ''}</span>${chip}</div>
     ${fila('Llega', v.llegada, v.llegada?.origen)}${fila('Sale', v.salida, v.salida?.destino)}
@@ -372,6 +373,34 @@ function reloj(){
   const cx = $('#conexion .cx-t');
   if (cx && !simulacion) cx.textContent = `Reintentando en ${Math.max(0, Math.ceil((proximoIntento - Date.now()) / 1000))} s`;
 }
+
+/* ---------- Tooltip de escaleras (propio: el nativo del navegador se ve mal en la TV) ----------
+   Solo aparece si la posición tiene escaleras asignadas (atributo data-esc de la tarjeta). */
+const tip = Object.assign(document.createElement('div'), { className: 'tip', hidden: true });
+tip.setAttribute('role', 'tooltip');
+document.body.appendChild(tip);
+let tipId = null;
+function ponerTip(card){
+  const texto = card?.dataset?.esc;
+  tipId = card?.id || null;
+  if (!texto) { tip.hidden = true; return; }
+  tip.textContent = texto;
+  tip.hidden = false;
+  const r = card.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+  const x = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 8));
+  let y = r.top - h - 10, abajo = false;
+  if (y < 8) { y = r.bottom + 10; abajo = true; }
+  tip.classList.toggle('abajo', abajo);
+  tip.style.setProperty('--fx', `${Math.round(r.left + r.width / 2 - x)}px`);
+  tip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+}
+function refrescarTip(){ if (tipId) ponerTip(document.getElementById(tipId)); }
+document.addEventListener('mouseover', ev => {
+  const c = ev.target.closest?.('.card') || null;
+  if ((c?.id || null) !== tipId) ponerTip(c);
+});
+document.documentElement.addEventListener('mouseleave', () => ponerTip(null));
+window.addEventListener('resize', () => ponerTip(null));
 
 /* ---------- Fuente de datos real ---------- */
 let proximoIntento = 0;
