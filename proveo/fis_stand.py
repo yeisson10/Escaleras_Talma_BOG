@@ -186,12 +186,45 @@ def _tz(vr):
     return timezone(timedelta(hours=float(vr.get("utc_offset_si_sin_zona", -5))))
 
 
+# Mapeo confirmado con el diagnóstico real del 2026-12-13 (mensaje del 83, AV8509/AV8532).
+# Se usa cuando config_escaleras.json no trae "vuelos_reales.campos" (o le falta un campo).
+CAMPOS_DEFECTO = {
+    "posicion": ["data.pk.stand"],
+    "aeronave": ["data.inbFlight.aircraftType", "data.outbFlight.aircraftType"],
+    "matricula": ["data.inbFlight.registration", "data.outbFlight.registration"],
+    "aerolinea_llegada": ["data.inbFlight.iataAirlineCode"],
+    "vuelo_llegada": ["data.inbFlight.flightNumber"],
+    "origen": ["data.inbFlight.origin"],
+    "llegada_programada": ["data.inbFlight.scheduledTime"],
+    "llegada_estimada": ["data.inbFlight.estimatedTime"],
+    "llegada_real": ["data.inbFlight.onOffBlockTime"],
+    "llegada_borrada": ["data.inbFlight.deleted"],
+    "aerolinea_salida": ["data.outbFlight.iataAirlineCode"],
+    "vuelo_salida": ["data.outbFlight.flightNumber"],
+    "destino": ["data.outbFlight.destination"],
+    "salida_programada": ["data.outbFlight.scheduledTime"],
+    "salida_estimada": ["data.outbFlight.estimatedTime"],
+    "salida_real": ["data.outbFlight.onOffBlockTime"],
+    "salida_borrada": ["data.outbFlight.deleted"],
+    "en_posicion": [],
+    "transito_mixto": [],
+}
+
+
+def campos(vr: dict) -> dict:
+    c = dict(CAMPOS_DEFECTO)
+    c.update({k: v for k, v in (vr.get("campos") or {}).items() if not k.startswith("_")})
+    return c
+
+
 def normalizar(msg: dict, vr: dict, ahora: datetime):
-    """Un FIS_STAND -> (posicion, vuelo|None). vuelo=None significa 'posición liberada'."""
-    c, tz = vr.get("campos", {}), _tz(vr)
+    """Un FIS_STAND -> (posicion, vuelo|None). vuelo=None = la posición no tiene un vuelo
+    que nos interese (libre, vuelo borrado, ya salió o aerolínea fuera de solo_aerolineas)."""
+    c, tz = campos(vr), _tz(vr)
     pos = norm_posicion(primero(msg, c.get("posicion")), vr)
     if not pos:
         return None, None
+    cias = {str(x).upper() for x in vr.get("solo_aerolineas", [])}
 
     def hora(clave):
         return a_fecha(primero(msg, c.get(clave)), tz)
@@ -200,34 +233,42 @@ def normalizar(msg: dict, vr: dict, ahora: datetime):
         v = primero(msg, c.get(clave))
         return None if v is None else str(v).strip()
 
-    def vuelo_txt(cia_k, num_k):
-        num, cia = texto(num_k), texto(cia_k)
-        if not num:
+    def lado(cia_k, num_k, borrada_k, horas):
+        """Datos de la llegada o de la salida; None si no hay, está borrada o no es de las aerolíneas."""
+        num = texto(num_k)
+        hs = [hora(h) for h in horas]
+        if not (num or any(hs)) or primero(msg, c.get(borrada_k)) is True:
             return None
-        return num if not cia or num.upper().startswith(cia.upper()) else f"{cia} {num}"
+        cia = (texto(cia_k) or re.match(r"[A-Z0-9]{2}", (num or "").upper() + "  ").group(0)).upper().strip()
+        if cias and cia not in cias:
+            return None
+        vuelo = num if not cia or (num or "").upper().startswith(cia) else f"{cia} {num}"
+        return {"vuelo": vuelo or "", "real": hs[0], "hora": hs[0] or hs[1] or hs[2]}
 
-    v_lle, v_sal = vuelo_txt("aerolinea_llegada", "vuelo_llegada"), vuelo_txt("aerolinea_salida", "vuelo_salida")
-    # Hora que se muestra: la mejor disponible (real > estimada > programada)
-    h_lle = hora("llegada_real") or hora("llegada_estimada") or hora("llegada_programada")
-    h_sal = hora("salida_real") or hora("salida_estimada") or hora("salida_programada")
-    if not (v_lle or v_sal or h_lle or h_sal):
-        return pos, None  # mensaje sin vuelo: la posición quedó libre
+    lle = lado("aerolinea_llegada", "vuelo_llegada", "llegada_borrada",
+               ("llegada_real", "llegada_estimada", "llegada_programada"))
+    sal = lado("aerolinea_salida", "vuelo_salida", "salida_borrada",
+               ("salida_real", "salida_estimada", "salida_programada"))
+    if sal and sal["real"] and sal["real"] <= ahora:
+        return pos, None  # off-block de la salida: el avión ya se fue
+    if not (lle or sal):
+        return pos, None
 
-    en_pos = bool(hora("llegada_real")) or bool(primero(msg, c.get("en_posicion")))
-    if not en_pos and vr.get("deducir_en_posicion_por_hora", False) and h_lle and h_lle <= ahora:
+    en_pos = bool(lle and lle["real"] and lle["real"] <= ahora) or bool(primero(msg, c.get("en_posicion")))
+    if not en_pos and vr.get("deducir_en_posicion_por_hora", False) and lle and lle["hora"] and lle["hora"] <= ahora:
         en_pos = True
-    if hora("salida_real") and hora("salida_real") <= ahora:
-        return pos, None  # ya salió (off-block / ATD)
+    if not lle and sal:
+        en_pos = True  # solo salida (avión pernoctado / ya en posición)
 
     v = {"posicion": pos, "aeronave": texto("aeronave") or "", "en_posicion": en_pos,
          "transito_mixto": bool(primero(msg, c.get("transito_mixto"))),
          "escaleras": [], "en_camino": []}
     if texto("matricula"):
         v["matricula"] = texto("matricula")
-    if v_lle or h_lle:
-        v["llegada"] = {"vuelo": v_lle or "", "origen": texto("origen") or "", "hora": iso(h_lle)}
-    if v_sal or h_sal:
-        v["salida"] = {"vuelo": v_sal or "", "destino": texto("destino") or "", "hora": iso(h_sal)}
+    if lle:
+        v["llegada"] = {"vuelo": lle["vuelo"], "origen": texto("origen") or "", "hora": iso(lle["hora"])}
+    if sal:
+        v["salida"] = {"vuelo": sal["vuelo"], "destino": texto("destino") or "", "hora": iso(sal["hora"])}
     return pos, v
 
 
@@ -331,9 +372,14 @@ def diagnostico(mensajes: list, vr: dict):
         print(f"{pos:6s} {str(v['en_posicion']):6s} {v['aeronave'][:8]:8s} {lle.get('vuelo', '')[:10]:10s} "
               f"{lle.get('origen', '')[:6]:6s} {str(lle.get('hora') or ''):20s} {sal.get('vuelo', '')[:10]:10s} "
               f"{sal.get('destino', '')[:7]:7s} {str(sal.get('hora') or ''):20s}")
-    sin_pos = sum(1 for m in mensajes if not normalizar(m, vr, ahora)[0])
+    res = [normalizar(m, vr, ahora) for m in mensajes]
+    sin_pos = sum(1 for p, _ in res if not p)
+    sin_vuelo = sorted({p for p, v in res if p and v is None})
     if sin_pos:
         print(f"\nOJO: {sin_pos} mensajes sin posición con el mapeo actual (revisa campos.posicion).")
+    if sin_vuelo:
+        print(f"\nPosiciones sin vuelo de interés (libres, borrado, ya salió o aerolínea fuera de "
+              f"solo_aerolineas): {', '.join(sin_vuelo)}")
 
 
 def main():

@@ -43,12 +43,8 @@
     "unit_ids": {}
   },
   "data_json": {
-    "_ayuda": "Genera data.json para la pantalla CCO. Las escaleras (nombres, tipo, lat/lon) son reales. Los vuelos salen de FIS_STAND según 'vuelos_reales'; si ahí la fuente es 'simulado' (o 'auto' sin FIS_STAND listo), se simulan con estas reglas y la pantalla muestra 'Vuelos simulados'.",
+    "_ayuda": "Genera data.json para la pantalla CCO con escaleras reales (proveo) y vuelos reales (FIS_STAND, ver 'vuelos_reales'). 'zonas' dice qué posiciones se publican; las escaleras requeridas por zona se definen en public/config.js.",
     "salida": "data.json",
-    "simular_vuelos": true,
-    "ocupacion": 0.6,
-    "anticipacion_min": 15,
-    "faltante_prob": 0.12,
     "zonas": {
       "100s": {
         "posiciones": [
@@ -83,144 +79,96 @@
         "E15A",
         "E15B"
       ]
-    ],
-    "aerolineas": [
-      "AV",
-      "AV",
-      "AV",
-      "LA",
-      "CM",
-      "JA",
-      "P5"
-    ],
-    "aeronaves": [
-      "A320",
-      "A320",
-      "A319",
-      "A321",
-      "A320N"
-    ],
-    "aeropuertos": [
-      "MDE",
-      "CTG",
-      "CLO",
-      "BAQ",
-      "SMR",
-      "BGA",
-      "PEI",
-      "ADZ",
-      "CUC",
-      "PSO",
-      "MTR",
-      "EYP",
-      "LET",
-      "NVA"
     ]
   },
   "vuelos_reales": {
-    "_ayuda": "Vuelos reales por posición desde el mensaje FIS_STAND del WebSocket liveFeed. fuente: 'fis_stand' = siempre reales; 'auto' = reales solo cuando llegan FIS_STAND legibles (últimas auto_horas_sin_fis horas) Y hay coordenadas_posiciones, si no simula; 'simulado' = siempre simulado.",
-    "fuente": "auto",
-    "auto_horas_sin_fis": 2,
+    "_ayuda": "Vuelos reales por posición desde el mensaje FIS_STAND del WebSocket liveFeed. Ya no hay simulación.",
+    "solo_aerolineas": [
+      "AV"
+    ],
+    "_ayuda_solo_aerolineas": "Código IATA. Un vuelo de otra aerolínea se ignora (la posición se ve libre). Lista vacía = todas.",
     "estado_archivo": "fis_estado.json",
     "solo_posiciones_de_zonas": true,
     "margen_tras_salida_min": 20,
     "olvidar_sin_noticias_horas": 6,
     "utc_offset_si_sin_zona": -5,
     "deducir_en_posicion_por_hora": false,
-    "_ayuda_campos": "POR CONFIRMAR con 'python fis_stand.py --diagnostico 60'. Cada campo es una lista de rutas dentro del mensaje (ej. data.pk.stand); se usa la primera que traiga valor. Solo data.pk.stand está confirmado; el resto son nombres probables. Horas: epoch (s o ms) o texto ISO; sin zona se asume utc_offset_si_sin_zona. en_posicion = cualquier valor no vacío lo marca en posición (además de llegada_real).",
     "campos": {
+      "_ayuda": "Confirmado con el diagnóstico real del 2026-12-13 (posición 83, AV8509 -> AV8532). Cada campo es una lista de rutas dentro del mensaje; se usa la primera con valor. Horas en epoch ms (0 = sin dato). onOffBlockTime = on-block en la llegada y off-block en la salida.",
       "posicion": [
-        "data.pk.stand",
-        "data.stand"
+        "data.pk.stand"
       ],
       "aeronave": [
-        "data.aircraftType",
-        "data.acType",
-        "data.arrival.aircraftType",
-        "data.departure.aircraftType"
+        "data.inbFlight.aircraftType",
+        "data.outbFlight.aircraftType"
       ],
       "matricula": [
-        "data.registration",
-        "data.aircraftRegistration",
-        "data.arrival.registration"
+        "data.inbFlight.registration",
+        "data.outbFlight.registration"
       ],
       "aerolinea_llegada": [
-        "data.arrival.airline",
-        "data.arrAirline"
+        "data.inbFlight.iataAirlineCode"
       ],
       "vuelo_llegada": [
-        "data.arrival.flightNumber",
-        "data.arrival.flightNo",
-        "data.arrFlightNumber",
-        "data.arrFlight"
+        "data.inbFlight.flightNumber"
       ],
       "origen": [
-        "data.arrival.origin",
-        "data.arrival.from",
-        "data.origin",
-        "data.arrOrigin"
+        "data.inbFlight.origin"
       ],
       "llegada_programada": [
-        "data.arrival.sta",
-        "data.arrival.scheduled",
-        "data.sta"
+        "data.inbFlight.scheduledTime"
       ],
       "llegada_estimada": [
-        "data.arrival.eta",
-        "data.arrival.estimated",
-        "data.eta"
+        "data.inbFlight.estimatedTime"
       ],
       "llegada_real": [
-        "data.arrival.ata",
-        "data.arrival.onBlock",
-        "data.ata",
-        "data.onBlock"
+        "data.inbFlight.onOffBlockTime"
+      ],
+      "llegada_borrada": [
+        "data.inbFlight.deleted"
       ],
       "aerolinea_salida": [
-        "data.departure.airline",
-        "data.depAirline"
+        "data.outbFlight.iataAirlineCode"
       ],
       "vuelo_salida": [
-        "data.departure.flightNumber",
-        "data.departure.flightNo",
-        "data.depFlightNumber",
-        "data.depFlight"
+        "data.outbFlight.flightNumber"
       ],
       "destino": [
-        "data.departure.destination",
-        "data.departure.to",
-        "data.destination",
-        "data.depDestination"
+        "data.outbFlight.destination"
       ],
       "salida_programada": [
-        "data.departure.std",
-        "data.departure.scheduled",
-        "data.std"
+        "data.outbFlight.scheduledTime"
       ],
       "salida_estimada": [
-        "data.departure.etd",
-        "data.departure.estimated",
-        "data.etd"
+        "data.outbFlight.estimatedTime"
       ],
       "salida_real": [
-        "data.departure.atd",
-        "data.departure.offBlock",
-        "data.atd",
-        "data.offBlock"
+        "data.outbFlight.onOffBlockTime"
+      ],
+      "salida_borrada": [
+        "data.outbFlight.deleted"
       ],
       "en_posicion": [],
       "transito_mixto": []
     },
-    "alias_posiciones": {
-      "_ejemplo": "RMT101 -> 101; borrar esta línea"
-    },
+    "alias_posiciones": {},
     "limpiar_posicion_regex": [],
-    "_ayuda_coordenadas": "lat/lon del centro de cada posición (Google Maps satelital: clic derecho > copiar coordenadas). Una escalera a menos de radio_escalera_m de una posición cuenta como asignada a ella. Sin coordenadas, ninguna escalera queda asignada.",
+    "_ayuda_coordenadas": "Coordenadas de posiciones AUTOMÁTICAS (ver posiciones_bog.py). Prioridad: coordenadas_manual > archivo_coordenadas (capa de posiciones de proveo, python posiciones_bog.py --proveo) > OpenStreetMap (el robot lo descarga solo y lo refresca cada refrescar_coordenadas_dias). Una escalera a menos de radio_escalera_m de una posición cuenta como asignada a ella.",
     "radio_escalera_m": 40,
-    "coordenadas_posiciones": {
-      "_ejemplo_101": [
-        4.0,
-        -74.0
+    "usar_osm": true,
+    "refrescar_coordenadas_dias": 7,
+    "archivo_coordenadas": "posiciones_coords.json",
+    "archivo_coordenadas_osm": "posiciones_osm.json",
+    "bbox_posiciones": {
+      "min_lat": 4.67,
+      "max_lat": 4.72,
+      "min_lon": -74.18,
+      "max_lon": -74.12
+    },
+    "coordenadas_manual": {
+      "_ejemplo_E1": [
+        4.7,
+        -74.14
       ]
     }
   }

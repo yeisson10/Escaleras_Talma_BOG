@@ -7,18 +7,18 @@ Salida  : escaleras_filtradas.csv   -> una fila por escalera (con lat/lon)
           tipos_resumen.csv         -> todos los tipos con su conteo, para revisar
                                        que la clasificación no deja nada por fuera
           data.json                 -> lo que lee la pantalla CCO (cco/index.html).
-                                       Escaleras REALES. Vuelos REALES de FIS_STAND
-                                       (sección "vuelos_reales" de config_escaleras.json)
-                                       o SIMULADOS mientras FIS_STAND no esté listo.
+                                       Escaleras y vuelos REALES (FIS_STAND, solo las
+                                       aerolíneas de vuelos_reales.solo_aerolineas).
+                                       Ya no hay simulación.
           fis_estado.json           -> vuelos por posición acumulados entre corridas
-                                       (el robot lo guarda en la rama "datos").
+          posiciones_osm.json       -> coordenadas de posiciones (OpenStreetMap, caché)
+                                       (estos dos el robot los guarda en la rama "datos").
 
 Uso:  python filtrar_escaleras.py [unidades.json] [config_escaleras.json]
 """
 import csv
 import json
 import os
-import random
 import re
 import sys
 import unicodedata
@@ -26,6 +26,7 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 
 import fis_stand
+import posiciones_bog
 
 MSEC_POR_GRADO = 3_600_000  # latMsec/longMsec = milisegundos de arco
 
@@ -132,10 +133,10 @@ def posiciones_de_zonas(dc):
     return todas, grupos
 
 
-def generar_data_json_real(filas, cfg, estado, ahora=None):
+def generar_data_json(filas, cfg, estado, coords, ahora=None):
     """data.json con los vuelos reales de FIS_STAND (estado = salida de fis_stand.fusionar).
-    Escaleras -> posición: la posición más cercana por GPS, si la posición tiene
-    coordenadas en vuelos_reales.coordenadas_posiciones (si no, la escalera queda en base)."""
+    Escaleras -> posición: la posición más cercana por GPS (coords de posiciones_bog);
+    una escalera a más de radio_escalera_m de toda posición queda 'en base'."""
     dc, vr = cfg.get("data_json", {}), cfg.get("vuelos_reales", {})
     ahora = ahora or datetime.now(timezone.utc)
     todas, grupos = posiciones_de_zonas(dc)
@@ -148,8 +149,6 @@ def generar_data_json_real(filas, cfg, estado, ahora=None):
         vuelos[pos] = {k: x for k, x in v.items() if not k.startswith("_")}
         vuelos[pos]["escaleras"], vuelos[pos]["en_camino"] = [], []
 
-    coords = {str(k).upper(): v for k, v in vr.get("coordenadas_posiciones", {}).items()
-              if not str(k).startswith("_") and isinstance(v, (list, tuple)) and len(v) >= 2}
     radio = float(vr.get("radio_escalera_m", 40))
     unidades = unidades_base(filas)
     for u in unidades:
@@ -172,71 +171,6 @@ def generar_data_json_real(filas, cfg, estado, ahora=None):
     }
 
 
-def generar_data_json(filas, cfg, ahora=None):
-    """Arma el JSON que consume el frontend (mismo formato que cco/data/estado.json)
-    con vuelos SIMULADOS (se usa solo mientras FIS_STAND no esté listo)."""
-    dc = cfg.get("data_json", {})
-    ahora = ahora or datetime.now(timezone.utc)
-    # Semilla por hora: la simulación no "salta" cada vez que corre el script dentro de la misma hora.
-    hora0 = ahora.replace(minute=0, second=0, microsecond=0)
-    rnd = random.Random(hora0.strftime("%Y%m%d%H"))
-
-    grupos = {g[0]: g for g in dc.get("posiciones_compartidas", [])}
-    miembro_de = {m: g[0] for g in grupos.values() for m in g}
-    posiciones = []  # (clave, requiere)
-    for z in dc.get("zonas", {}).values():
-        for p in expandir(z["posiciones"]):
-            if miembro_de.get(p, p) == p:
-                posiciones.append((p, int(z.get("requiere", 1))))
-
-    unidades = unidades_base(filas)
-    libres = unidades[:]
-    rnd.shuffle(libres)
-    # Los carros escalera primero: son los que se usan en las remotas de doble escalera.
-    libres.sort(key=lambda u: u["tipo"] != "carro")
-
-    salida = []
-    for clave, req in posiciones:
-        pos = rnd.choice(grupos.get(clave, [clave]))
-        if not dc.get("simular_vuelos", True) or rnd.random() > dc.get("ocupacion", 0.6):
-            salida.append({"posicion": clave, "escaleras": [], "en_camino": []})
-            continue
-        cia, num = rnd.choice(dc["aerolineas"]), 4000 + rnd.randrange(2900) * 2
-        t_llega = hora0 + timedelta(minutes=rnd.randrange(-50, 70))
-        t_sale = t_llega + timedelta(minutes=45 + rnd.randrange(40))
-        if t_sale < ahora:  # ya salió: la posición queda libre en esta corrida
-            salida.append({"posicion": clave, "escaleras": [], "en_camino": []})
-            continue
-        en_pos = t_llega <= ahora
-        v = {
-            "posicion": pos,
-            "aeronave": rnd.choice(dc["aeronaves"]),
-            "en_posicion": en_pos,
-            "transito_mixto": False,
-            "llegada": {"vuelo": f"{cia} {num}", "origen": rnd.choice(dc["aeropuertos"]), "hora": iso(t_llega)},
-            "salida": {"vuelo": f"{cia} {num + 1}", "destino": rnd.choice(dc["aeropuertos"]), "hora": iso(t_sale)},
-            "escaleras": [], "en_camino": [],
-        }
-        exige = en_pos or (t_llega - ahora) <= timedelta(minutes=dc.get("anticipacion_min", 15))
-        if exige:
-            n = req - 1 if rnd.random() < dc.get("faltante_prob", 0.12) else req
-            for _ in range(max(0, n)):
-                if not libres:
-                    break  # no alcanzan las escaleras reales: la pantalla lo mostrará en rojo
-                u = libres.pop(0)
-                u["estado"], u["posicion"] = "posicion", pos
-                v["escaleras"].append(u["nombre"])
-        salida.append(v)
-
-    return {
-        "generado": iso(ahora),
-        "fuente": "proveo (escaleras reales) + simulación de vuelos",
-        "simulado": bool(dc.get("simular_vuelos", True)),
-        "posiciones": salida,
-        "unidades": unidades,
-    }
-
-
 def escribir_atomico(destino, obj):
     tmp = destino + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
@@ -245,13 +179,8 @@ def escribir_atomico(destino, obj):
 
 
 def vuelos_fis(data, cfg, ahora):
-    """Fusiona los FIS_STAND de esta corrida con el estado anterior y decide si
-    data.json usa vuelos reales. Devuelve (estado, usar_real, motivo)."""
+    """Fusiona los FIS_STAND de esta corrida con el estado anterior (fis_estado.json)."""
     vr = cfg.get("vuelos_reales", {})
-    modo = vr.get("fuente", "auto")  # "fis_stand" | "auto" | "simulado"
-    if modo == "simulado":
-        return {}, False, "Vuelos simulados (vuelos_reales.fuente = simulado)."
-
     archivo = vr.get("estado_archivo", "fis_estado.json")
     anterior = None
     if os.path.exists(archivo):
@@ -261,27 +190,14 @@ def vuelos_fis(data, cfg, ahora):
             print(f"Aviso: {archivo} estaba dañado; empiezo de cero.")
     mensajes = data.get("fis_stand") or []
     estado = fis_stand.fusionar(anterior, mensajes, vr, ahora)
-    # Cuándo llegó por última vez un FIS_STAND que se pudo leer (con posición)
-    validos = sum(1 for m in mensajes if fis_stand.normalizar(m, vr, ahora)[0])
-    estado["ultimo_fis"] = (fis_stand.iso(ahora) if validos
-                            else (anterior or {}).get("ultimo_fis"))
+    con_pos = sum(1 for m in mensajes if fis_stand.normalizar(m, vr, ahora)[0])
+    estado["ultimo_fis"] = fis_stand.iso(ahora) if con_pos else (anterior or {}).get("ultimo_fis")
     escribir_atomico(archivo, estado)
-    print(f"FIS_STAND: {len(mensajes)} mensajes en esta corrida ({validos} con posición); "
-          f"{len(estado['posiciones'])} posiciones con vuelo en {archivo}")
+    print(f"FIS_STAND: {len(mensajes)} mensajes en esta corrida; {len(estado['posiciones'])} "
+          f"posiciones con vuelo {'/'.join(vr.get('solo_aerolineas', [])) or ''} en {archivo}")
     if data.get("fis_stand_error"):
         print(f"Aviso: el extractor no pudo leer el WebSocket ({data['fis_stand_error']}); uso el estado anterior.")
-
-    if modo == "fis_stand":
-        return estado, True, "Vuelos reales (vuelos_reales.fuente = fis_stand)."
-    # auto: reales solo si FIS_STAND está funcionando Y hay coordenadas de posiciones
-    ult = fis_stand.a_fecha(estado.get("ultimo_fis"), timezone.utc)
-    fis_ok = ult is not None and ahora - ult <= timedelta(hours=vr.get("auto_horas_sin_fis", 2))
-    hay_coords = any(not str(k).startswith("_") for k in vr.get("coordenadas_posiciones", {}))
-    if fis_ok and hay_coords:
-        return estado, True, "Vuelos reales (auto: FIS_STAND al día)."
-    falta = [x for x, ok in (("FIS_STAND legible reciente", fis_ok),
-                             ("coordenadas_posiciones", hay_coords)) if not ok]
-    return estado, False, f"Vuelos simulados (auto: falta {' y '.join(falta)})."
+    return estado
 
 
 def main():
@@ -377,21 +293,23 @@ def main():
     # data.json para la pantalla CCO
     if cfg.get("data_json"):
         ahora = datetime.now(timezone.utc)
-        estado, usar_real, motivo = vuelos_fis(data, cfg, ahora)
-        if usar_real:
-            dj = generar_data_json_real(filas, cfg, estado, ahora)
-        else:
-            dj = generar_data_json(filas, cfg, ahora)
+        vr = cfg.get("vuelos_reales", {})
+        estado = vuelos_fis(data, cfg, ahora)
+        bbox = vr.get("bbox_posiciones") or cfg.get("filtro_geografico", {}).get("bbox_bog")
+        coords, fuente = posiciones_bog.cargar_coordenadas(vr, bbox, ahora)
+        dj = generar_data_json(filas, cfg, estado, coords, ahora)
         destino = cfg["data_json"].get("salida", "data.json")
         escribir_atomico(destino, dj)
         asignadas = sum(1 for u in dj["unidades"] if u["posicion"])
         con_vuelo = sum(1 for p in dj["posiciones"] if p.get("salida") or p.get("llegada"))
-        print(f"Guardé {destino}: {len(dj['unidades'])} escaleras ({asignadas} asignadas), "
-              f"{len(dj['posiciones'])} posiciones ({con_vuelo} con vuelo "
-              f"{'REAL' if usar_real else 'SIMULADO'}). {motivo}")
-        if usar_real and dj["asignacion"] == "sin_coordenadas":
-            print("Aviso: vuelos_reales.coordenadas_posiciones está vacío: ninguna escalera se puede"
-                  " ubicar en una posición y todas quedan 'en base'.")
+        print(f"Guardé {destino}: {len(dj['unidades'])} escaleras ({asignadas} en una posición), "
+              f"{con_vuelo} posiciones con vuelo real.")
+        todas, _ = posiciones_de_zonas(cfg["data_json"])
+        faltan = sorted((p for p in todas if p not in coords), key=lambda x: (len(x), x))
+        print(f"Coordenadas: {len(todas) - len(faltan)}/{len(todas)} posiciones de las zonas "
+              f"({', '.join(f'{k}={v}' for k, v in Counter(fuente[p] for p in todas if p in coords).items())})")
+        if faltan:
+            print(f"Aviso: sin coordenadas (sus escaleras no se pueden contar): {', '.join(faltan)}")
 
     # Verificación rápida de coordenadas (BOG ~ 4.70 N, -74.14 W)
     con_pos = [x for x in filas if x["con_posicion"]]
