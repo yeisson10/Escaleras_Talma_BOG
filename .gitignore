@@ -3,6 +3,8 @@ proveo/unidades.json
 proveo/live_feed.jsonl
 proveo/fis_crudo.jsonl
 proveo/fis_estado.json
+proveo/posiciones_osm.json
+proveo/descubrir_red.json
 proveo/*.tmp
 proveo/*.csv
 proveo/data.json

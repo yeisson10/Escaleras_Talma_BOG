@@ -5,7 +5,7 @@ Esta carpeta es el repositorio completo, listo para subir a GitHub tal cual.
 ```
 .github/workflows/actualizar_datos.yml   el robot: cada ~5 min extrae de proveo y publica data.json
 requirements.txt                         librerías de Python del robot
-proveo/                                  extractor, filtro, fis_stand.py (vuelos) y config_escaleras.json (reglas)
+proveo/                                  extractor, filtro, fis_stand.py (vuelos), posiciones_bog.py (coordenadas) y config_escaleras.json
 public/                                  la pantalla CCO (lo único que Vercel publica)
 api/data.js                              función de Vercel: entrega data.json a la pantalla
 vercel.json                              le dice a Vercel qué publicar y que ignore la rama "datos"
@@ -53,25 +53,25 @@ proveo_extractor.py --fis 20      login -> unidades (REST) -> escucha 20 s el We
         │                         y guarda los mensajes FIS_STAND en unidades.json["fis_stand"]
         ▼
 filtrar_escaleras.py              escaleras (igual que antes)
-        │  + fis_stand.py         FIS_STAND -> vuelos por posición, usando el mapeo de
-        │                         config_escaleras.json -> "vuelos_reales" -> "campos"
-        │  + fis_estado.json      vuelos de la corrida anterior (el robot lo guarda en la rama "datos")
+        │  + fis_stand.py         FIS_STAND -> vuelos por posición (data.inbFlight / data.outbFlight),
+        │                         solo aerolíneas de vuelos_reales.solo_aerolineas (AV)
+        │  + fis_estado.json      vuelos de corridas anteriores (rama "datos")
+        │  + posiciones_bog.py    coordenadas de posiciones: manual > proveo > OpenStreetMap
         ▼
 data.json                         posiciones[] con llegada/salida reales + escaleras por cercanía GPS
 ```
 
-- **Confirmar el formato una vez** (en Colab o el PC, no en Actions porque sus logs son públicos):
-  `python fis_stand.py --diagnostico 60` escucha 60 s, guarda todo en `fis_crudo.jsonl` e imprime cada
-  campo del mensaje con ejemplos y cómo quedan los vuelos con el mapeo actual. Se corrige la ruta que
-  salga vacía en `vuelos_reales.campos` y se repite sin conectarse: `python fis_stand.py --archivo fis_crudo.jsonl`.
-- **Coordenadas de posiciones**: `vuelos_reales.coordenadas_posiciones` = `{"101": [lat, lon], ...}`.
-  Una escalera a menos de `radio_escalera_m` de una posición cuenta como asignada. Sin coordenadas
-  ninguna escalera se puede ubicar.
-- **`vuelos_reales.fuente`**: `auto` (por defecto) usa vuelos reales solo cuando llegan FIS_STAND
-  legibles y hay coordenadas; si falta algo sigue simulando y la pantalla dice "Vuelos simulados".
-  `fis_stand` = siempre reales. `simulado` = siempre simulados.
-- Si el WebSocket solo manda cambios, `fis_estado.json` conserva los vuelos entre corridas; un vuelo se
-  borra cuando sale (off-block), 20 min después de su hora de salida, o tras 6 h sin noticias.
+- Ya no hay simulación: `data.json` siempre trae `simulado: false`.
+- **Mapeo de campos** confirmado con el diagnóstico real (2026-12-13). Para revisar otro mensaje:
+  `python fis_stand.py --diagnostico 60` (en Colab, no en Actions: los logs son públicos).
+- **Coordenadas automáticas**: el robot baja de OpenStreetMap las posiciones de El Dorado
+  (`aeroway=parking_position`) y las guarda en la rama `datos` (se refrescan cada 7 días).
+  Para sacarlas de la capa del propio mapa de proveo: `python posiciones_bog.py --proveo` en Colab y
+  subir el `posiciones_coords.json` que genera a `proveo/`. `python posiciones_bog.py --revisar` lista
+  qué posiciones de las zonas tienen coordenadas y de dónde salen. Correcciones puntuales en
+  `vuelos_reales.coordenadas_manual`.
+- El WebSocket solo avisa cambios (1 FIS_STAND por minuto en la prueba real), por eso
+  `fis_estado.json` acumula: un vuelo se borra al off-block, 20 min después de su salida o tras 6 h sin noticias.
 
 ## config.js de producción
 
