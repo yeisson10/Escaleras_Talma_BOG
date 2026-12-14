@@ -189,8 +189,14 @@ def vuelos_fis(data, cfg, ahora):
         except ValueError:
             print(f"Aviso: {archivo} estaba dañado; empiezo de cero.")
     mensajes = data.get("fis_stand") or []
-    estado = fis_stand.fusionar(anterior, mensajes, vr, ahora)
-    con_pos = sum(1 for m in mensajes if fis_stand.normalizar(m, vr, ahora)[0])
+    foto = fis_stand.desde_instantanea(data["fis_stands"]) if data.get("fis_stands") else []
+    # La foto solo reemplaza el estado si se pudo leer (al menos un registro con posición)
+    foto = foto if any(fis_stand.normalizar(m, vr, ahora)[0] for m in foto) else []
+    if data.get("fis_stands") and not foto:
+        print("Aviso: /fis/stands llegó pero ningún registro trae posición con el mapeo actual.")
+    estado = fis_stand.fusionar(anterior, mensajes, vr, ahora, instantanea=foto)
+    print(f"/fis/stands: {len(foto)} posiciones en la foto inicial")
+    con_pos = len(foto) + sum(1 for m in mensajes if fis_stand.normalizar(m, vr, ahora)[0])
     estado["ultimo_fis"] = fis_stand.iso(ahora) if con_pos else (anterior or {}).get("ultimo_fis")
     escribir_atomico(archivo, estado)
     print(f"FIS_STAND: {len(mensajes)} mensajes en esta corrida; {len(estado['posiciones'])} "

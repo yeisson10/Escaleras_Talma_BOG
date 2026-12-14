@@ -280,6 +280,13 @@ def main():
     data = snapshot(token)
     if a.fis:
         from fis_stand import escuchar_fis
+        # Foto de vuelos de TODAS las posiciones (lo mismo que carga el mapa al abrir).
+        try:
+            data["fis_stands"] = api(token, "fis/stands")
+            n = len(data["fis_stands"]) if isinstance(data["fis_stands"], (list, dict)) else 0
+            print(f"/fis/stands: {n} registros")
+        except Exception as e:
+            print(f"Aviso: no se pudo leer /fis/stands ({type(e).__name__})", file=sys.stderr)
         try:
             data["fis_stand"] = escuchar_fis(token, a.fis, crudo=a.fis_crudo)
         except Exception as e:
@@ -290,7 +297,7 @@ def main():
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
     print(f"Snapshot guardado en {a.out}")
-    print(json.dumps({k: describir(v) for k, v in data.items() if k not in ("capturado", "fis_stand")},
+    print(json.dumps({k: describir(v) for k, v in data.items() if k not in ("capturado", "fis_stand", "fis_stands")},
                      ensure_ascii=False, indent=1)[:4000])
 
     if a.live:

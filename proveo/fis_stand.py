@@ -275,11 +275,31 @@ def normalizar(msg: dict, vr: dict, ahora: datetime):
 # --------------------------------------------------------------------------
 # 3. Estado acumulado entre corridas (por si el feed solo manda cambios)
 # --------------------------------------------------------------------------
-def fusionar(anterior: dict | None, mensajes: list, vr: dict, ahora: datetime) -> dict:
-    """{posicion: vuelo}. Parte del estado de la corrida anterior, aplica los mensajes
-    nuevos en orden (el último gana) y limpia vuelos que ya salieron o envejecieron."""
-    estado = dict((anterior or {}).get("posiciones", {}))
-    for m in mensajes:
+def desde_instantanea(resp) -> list:
+    """Respuesta de GET /fis/stands (foto de TODAS las posiciones al abrir el mapa) ->
+    lista de mensajes con la misma forma que FIS_STAND del WebSocket.
+    Acepta lista, {"data": [...]}, {"stands": [...]} o {stand: {...}}; cada elemento puede
+    venir ya envuelto ({"messageType", "data"}) o ser directamente el "data"."""
+    if isinstance(resp, dict):
+        for k in ("data", "stands", "content", "items", "result"):
+            if isinstance(resp.get(k), (list, dict)):
+                return desde_instantanea(resp[k])
+        resp = list(resp.values())
+    out = []
+    for x in resp if isinstance(resp, list) else []:
+        if not isinstance(x, dict):
+            continue
+        out.append(x if "messageType" in x else {"messageType": "FIS_STAND", "data": x})
+    return out
+
+
+def fusionar(anterior: dict | None, mensajes: list, vr: dict, ahora: datetime,
+             instantanea: list | None = None) -> dict:
+    """{posicion: vuelo}. Si hay instantánea (/fis/stands) se parte de ella; si no, del estado
+    de la corrida anterior. Luego se aplican los mensajes del WebSocket en orden (el último
+    gana) y se limpian vuelos que ya salieron o envejecieron."""
+    estado = {} if instantanea else dict((anterior or {}).get("posiciones", {}))
+    for m in (instantanea or []) + list(mensajes):
         pos, v = normalizar(m, vr, ahora)
         if not pos:
             continue
