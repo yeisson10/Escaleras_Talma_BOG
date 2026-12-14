@@ -3,11 +3,12 @@ Coordenadas (lat/lon) de las posiciones de BOG, sin digitarlas a mano.
 
 Fuentes, de mayor a menor prioridad (la primera que tenga una posición gana):
   1. config_escaleras.json -> vuelos_reales -> coordenadas_manual   (correcciones puntuales)
-  2. posiciones_coords.json  (sacado de la propia capa de posiciones del mapa de proveo
-                              con  python posiciones_bog.py --proveo ; se sube al repo)
-  3. posiciones_osm.json     (OpenStreetMap: aeroway=parking_position con ref = número de
+  2. posiciones_osm.json     (OpenStreetMap: aeroway=parking_position con ref = número de
                               posición). El robot lo descarga solo si falta o tiene más de
                               refrescar_coordenadas_dias días, y lo guarda en la rama "datos".
+  3. Áreas de proveo         (GET /api/areas, que el robot pide en cada corrida): solo las
+                              áreas cuyo nombre completo es una posición (regex_area_posicion).
+  4. posiciones_coords.json  (lo que encuentre  python posiciones_bog.py --proveo)
 
 Uso (Colab / PC):
     python posiciones_bog.py --osm                 # solo OpenStreetMap -> posiciones_osm.json
@@ -108,6 +109,13 @@ def desde_proveo(segundos_extra=20):
                   capturar=capturas, espera_extra=segundos_extra)
     resumen, coords = [], {}
     for c in capturas:
+        if c["url"].endswith("/api/areas"):
+            nombres = sorted({str(a.get("areaName")) for a in c["json"] if isinstance(a, dict)
+                              and re.search(r"\d", str(a.get("areaName") or ""))})
+            print(f"\n/api/areas: {len(c['json'])} áreas; nombres con números ({len(nombres)}):")
+            print(" | ".join(nombres)[:6000])
+            for k, v in desde_areas(c["json"]).items():
+                coords.setdefault(k, v)
         hallado = buscar_coordenadas(c["json"])
         texto = json.dumps(c["json"])[:200000].lower()
         resumen.append({"url": c["url"], "metodo": c["metodo"], "bytes": c["bytes"],
@@ -127,6 +135,40 @@ def desde_proveo(segundos_extra=20):
 
 
 # --------------------------------------------------------------------------
+# Fuente proveo /api/areas: [{areaName, minLatMsec.., areaPoints:[{latMsec, longMsec}]}]
+# --------------------------------------------------------------------------
+REGEX_AREA = r"^\s*(?:STAND|POSICI[OÓ]N|POS\.?|PUESTO|REMOTA|PARKING|PARQUEO)?\s*[-#:]?\s*([A-Z]{0,2}\s*-?\s*\d{1,3}[A-Z]?)\s*$"
+
+
+def desde_areas(areas, regex: str | None = None) -> dict:
+    """Solo áreas cuyo nombre COMPLETO es una posición ('63', 'Stand 63', 'E-12'...);
+    'Mezanine D15A-D15B' y similares no cuentan. Centro = promedio de los vértices."""
+    rx = re.compile(regex or REGEX_AREA, re.I)
+    out = {}
+    for a in areas if isinstance(areas, list) else []:
+        if not isinstance(a, dict) or a.get("deleted"):
+            continue
+        m = rx.match(str(a.get("areaName") or ""))
+        if not m:
+            continue
+        pts = [p for p in a.get("areaPoints") or [] if "latMsec" in p and "longMsec" in p]
+        if len(pts) > 2 and pts[0]["latMsec"] == pts[-1]["latMsec"] and pts[0]["longMsec"] == pts[-1]["longMsec"]:
+            pts = pts[:-1]  # polígono cerrado: el último vértice repite el primero
+        if pts:
+            lat = sum(p["latMsec"] for p in pts) / len(pts) / MSEC_POR_GRADO
+            lon = sum(p["longMsec"] for p in pts) / len(pts) / MSEC_POR_GRADO
+        elif a.get("minLatMsec") is not None and a.get("maxLatMsec") is not None:
+            lat = (a["minLatMsec"] + a["maxLatMsec"]) / 2 / MSEC_POR_GRADO
+            lon = (a["minLongMsec"] + a["maxLongMsec"]) / 2 / MSEC_POR_GRADO
+        else:
+            continue
+        ref = norm_ref(m.group(1))
+        if ref and 4.5 < lat < 4.9 and -74.3 < lon < -74.0:
+            out.setdefault(ref, [round(lat, 7), round(lon, 7)])
+    return out
+
+
+# --------------------------------------------------------------------------
 # Carga para filtrar_escaleras.py
 # --------------------------------------------------------------------------
 def _leer(ruta):
@@ -137,7 +179,7 @@ def _leer(ruta):
         return None
 
 
-def cargar_coordenadas(vr: dict, bbox: dict | None, ahora=None) -> tuple[dict, dict]:
+def cargar_coordenadas(vr: dict, bbox: dict | None, ahora=None, areas=None) -> tuple[dict, dict]:
     """Devuelve ({posicion: [lat, lon]}, {posicion: fuente})."""
     ahora = ahora or datetime.now(timezone.utc)
     f_osm = vr.get("archivo_coordenadas_osm", "posiciones_osm.json")
@@ -164,8 +206,9 @@ def cargar_coordenadas(vr: dict, bbox: dict | None, ahora=None) -> tuple[dict, d
     coords, fuente = {}, {}
     capas = [
         ("manual", {k: v for k, v in vr.get("coordenadas_manual", {}).items() if not str(k).startswith("_")}),
-        ("proveo", (_leer(vr.get("archivo_coordenadas", "posiciones_coords.json")) or {}).get("posiciones", {})),
         ("osm", (osm or {}).get("posiciones", {})),
+        ("proveo_areas", desde_areas(areas, vr.get("regex_area_posicion")) if areas else {}),
+        ("proveo", (_leer(vr.get("archivo_coordenadas", "posiciones_coords.json")) or {}).get("posiciones", {})),
     ]
     for nombre, capa in capas:
         for k, v in capa.items():

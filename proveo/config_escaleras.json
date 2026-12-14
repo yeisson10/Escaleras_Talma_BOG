@@ -94,17 +94,20 @@
     "utc_offset_si_sin_zona": -5,
     "deducir_en_posicion_por_hora": false,
     "campos": {
-      "_ayuda": "Confirmado con el diagnóstico real del 2026-12-13 (posición 83, AV8509 -> AV8532). Cada campo es una lista de rutas dentro del mensaje; se usa la primera con valor. Horas en epoch ms (0 = sin dato). onOffBlockTime = on-block en la llegada y off-block en la salida.",
+      "_ayuda": "Confirmado con el diagnóstico real del 2026-12-13 (posición 83, AV8509 -> AV8532). Cada campo es una lista de rutas dentro del mensaje; se usa la primera con valor. Horas en epoch ms (0 = sin dato). onOffBlockTime = on-block en la llegada y off-block en la salida. /fis/stands (foto inicial) trae la posición en data.stand, aeronave en data.acType y matrícula en data.reg.",
       "posicion": [
-        "data.pk.stand"
+        "data.pk.stand",
+        "data.stand"
       ],
       "aeronave": [
         "data.inbFlight.aircraftType",
-        "data.outbFlight.aircraftType"
+        "data.outbFlight.aircraftType",
+        "data.acType"
       ],
       "matricula": [
         "data.inbFlight.registration",
-        "data.outbFlight.registration"
+        "data.outbFlight.registration",
+        "data.reg"
       ],
       "aerolinea_llegada": [
         "data.inbFlight.iataAirlineCode"
@@ -153,7 +156,7 @@
     },
     "alias_posiciones": {},
     "limpiar_posicion_regex": [],
-    "_ayuda_coordenadas": "Coordenadas de posiciones AUTOMÁTICAS (ver posiciones_bog.py). Prioridad: coordenadas_manual > archivo_coordenadas (capa de posiciones de proveo, python posiciones_bog.py --proveo) > OpenStreetMap (el robot lo descarga solo y lo refresca cada refrescar_coordenadas_dias). Una escalera a menos de radio_escalera_m de una posición cuenta como asignada a ella.",
+    "_ayuda_coordenadas": "Coordenadas de posiciones AUTOMÁTICAS (ver posiciones_bog.py). Prioridad: coordenadas_manual > OpenStreetMap (el robot lo descarga solo cada refrescar_coordenadas_dias) > áreas de proveo (/api/areas, el robot las lee en cada corrida; solo áreas cuyo nombre completo cumple regex_area_posicion) > archivo_coordenadas. Una escalera a menos de radio_escalera_m de una posición cuenta como asignada a ella.",
     "radio_escalera_m": 40,
     "usar_osm": true,
     "refrescar_coordenadas_dias": 7,
@@ -170,6 +173,7 @@
         4.7,
         -74.14
       ]
-    }
+    },
+    "regex_area_posicion": "^\\s*(?:STAND|POSICI[OÓ]N|POS\\.?|PUESTO|REMOTA|PARKING|PARQUEO)?\\s*[-#:]?\\s*([A-Z]{0,2}\\s*-?\\s*\\d{1,3}[A-Z]?)\\s*$"
   }
 }
