@@ -181,5 +181,5 @@ python -m http.server 8000    # abrir http://localhost:8000
 
 ## Autor
 
-**Yeisson** · <!-- LINK: tu LinkedIn / portafolio -->
+**Yeisson** · [LinkedIn](https://www.linkedin.com/in/yeisson10/)
 Proyecto construido para el CCO de operaciones en tierra del Aeropuerto El Dorado, Bogotá.
