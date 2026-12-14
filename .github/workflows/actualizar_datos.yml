@@ -50,17 +50,15 @@ jobs:
         if: steps.cache-pw.outputs.cache-hit == 'true'
         run: playwright install-deps chromium
 
-      # Vuelos acumulados de la corrida anterior (por si el WebSocket solo manda cambios)
-      - name: Recuperar estado de vuelos (fis_estado.json) de la rama "datos"
+      # Vuelos acumulados (fis_estado.json) y coordenadas de posiciones de OpenStreetMap
+      # (posiciones_osm.json) de la corrida anterior: viven en la rama "datos".
+      - name: Recuperar estado de vuelos y coordenadas de la rama "datos"
         working-directory: proveo
         run: |
-          if git fetch -q --depth=1 origin datos 2>/dev/null \
-             && git show FETCH_HEAD:fis_estado.json > fis_estado.json 2>/dev/null; then
-            echo "Estado de vuelos anterior recuperado."
-          else
-            rm -f fis_estado.json
-            echo "Sin estado de vuelos anterior (primera corrida con FIS_STAND)."
-          fi
+          git fetch -q --depth=1 origin datos 2>/dev/null || true
+          for f in fis_estado.json posiciones_osm.json; do
+            if git show FETCH_HEAD:$f > $f 2>/dev/null; then echo "Recuperado $f"; else rm -f $f; echo "Sin $f anterior"; fi
+          done
 
       - name: Extraer unidades y vuelos (FIS_STAND) de proveo
         working-directory: proveo
@@ -73,7 +71,7 @@ jobs:
         working-directory: proveo
         run: python filtrar_escaleras.py unidades.json config_escaleras.json
 
-      # data.json (y fis_estado.json) van a la rama "datos" (no a main). Siempre es UN solo commit que se
+      # data.json (y fis_estado.json, posiciones_osm.json) van a la rama "datos" (no a main). Siempre es UN solo commit que se
       # reemplaza: el repo no crece y Vercel no redespliega (vercel.json apaga esa rama).
       - name: Publicar data.json en la rama "datos"
         working-directory: proveo
@@ -94,10 +92,11 @@ jobs:
           blob_data=$(git hash-object -w data.json)
           blob_vercel=$(git hash-object -w /tmp/vercel.json)
           entradas=$(printf '100644 blob %s\tdata.json\n100644 blob %s\tvercel.json\n' "$blob_data" "$blob_vercel")
-          if [ -f fis_estado.json ] && python -c "import json; json.load(open('fis_estado.json', encoding='utf-8'))"; then
-            blob_fis=$(git hash-object -w fis_estado.json)
-            entradas="$entradas"$'\n'"$(printf '100644 blob %s\tfis_estado.json' "$blob_fis")"
-          fi
+          for f in fis_estado.json posiciones_osm.json; do
+            if [ -f $f ] && python -c "import json,sys; json.load(open(sys.argv[1], encoding='utf-8'))" $f; then
+              entradas="$entradas"$'\n'"$(printf '100644 blob %s\t%s' "$(git hash-object -w $f)" "$f")"
+            fi
+          done
           tree=$(printf '%s\n' "$entradas" | git mktree)
           commit=$(git commit-tree "$tree" -m "datos $(date -u +%Y-%m-%dT%H:%MZ)")
           git push -q -f origin "$commit:refs/heads/datos"

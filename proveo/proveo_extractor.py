@@ -51,8 +51,14 @@ def sin_query(url: str) -> str:
     return url.split("?")[0]
 
 
-def obtener_token(user: str, pwd: str, headless: bool = True) -> str:
+def obtener_token(user: str, pwd: str, headless: bool = True,
+                  capturar: list | None = None, espera_extra: int = 0) -> str:
+    """capturar: si es una lista, se le agregan las respuestas JSON que cargue el mapa
+    (url sin query, método, cuerpo) -> para descubrir capas como la de posiciones.
+    espera_extra: segundos que se deja cargar el mapa después del login."""
     from playwright.sync_api import sync_playwright
+
+    respuestas = []
 
     token = {"v": None, "fuente": None}
 
@@ -63,6 +69,9 @@ def obtener_token(user: str, pwd: str, headless: bool = True) -> str:
         return "map.sai.quantum1.aero" in url
 
     def on_response(resp):
+        if capturar is not None and es_del_mapa(resp.url) \
+                and "json" in (resp.headers.get("content-type") or ""):
+            respuestas.append(resp)
         if token["v"] is None and es_del_mapa(resp.url):
             v = resp.headers.get("accesstoken")
             if v:
@@ -125,6 +134,15 @@ def obtener_token(user: str, pwd: str, headless: bool = True) -> str:
         if not token["v"]:
             page.screenshot(path="error_token.png", full_page=True)
             print("Guardé error_token.png")
+        if capturar is not None and token["v"]:
+            page.wait_for_timeout(espera_extra * 1000)  # que el mapa cargue sus capas
+            for r in respuestas:
+                try:
+                    cuerpo = r.body()
+                    capturar.append({"url": sin_query(r.url), "metodo": r.request.method,
+                                     "bytes": len(cuerpo), "json": json.loads(cuerpo)})
+                except Exception:
+                    pass
         browser.close()
 
     if not token["v"]:
