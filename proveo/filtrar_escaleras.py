@@ -302,7 +302,7 @@ def main():
         vr = cfg.get("vuelos_reales", {})
         estado = vuelos_fis(data, cfg, ahora)
         bbox = vr.get("bbox_posiciones") or cfg.get("filtro_geografico", {}).get("bbox_bog")
-        coords, fuente = posiciones_bog.cargar_coordenadas(vr, bbox, ahora)
+        coords, fuente = posiciones_bog.cargar_coordenadas(vr, bbox, ahora, areas=data.get("areas"))
         dj = generar_data_json(filas, cfg, estado, coords, ahora)
         destino = cfg["data_json"].get("salida", "data.json")
         escribir_atomico(destino, dj)
