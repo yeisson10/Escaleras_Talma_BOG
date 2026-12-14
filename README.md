@@ -1,98 +1,185 @@
-# Despliegue 24/7 — BOG Control de Escaleras
+# 🛫 Escaleras BOG · Monitoreo en tiempo real de escaleras de pasajeros
 
-Esta carpeta es el repositorio completo, listo para subir a GitHub tal cual.
+> Pantalla 24/7 para el Centro de Control de Operaciones (CCO) que muestra, posición por posición, si cada avión en el Aeropuerto Internacional El Dorado (BOG) tiene las escaleras que necesita, y avisa con alarma cuando falta alguna.
 
-```
-.github/workflows/actualizar_datos.yml   el robot: cada ~5 min extrae de proveo y publica data.json
-requirements.txt                         librerías de Python del robot
-proveo/                                  extractor, filtro, fis_stand.py (vuelos), posiciones_bog.py (coordenadas) y config_escaleras.json
-public/                                  la pantalla CCO (lo único que Vercel publica)
-api/data.js                              función de Vercel: entrega data.json a la pantalla
-vercel.json                              le dice a Vercel qué publicar y que ignore la rama "datos"
-.gitignore                               evita subir CSV, unidades.json y capturas de error
-```
+**🔴 En vivo:** [escaleras-talma-bog.vercel.app](https://escaleras-talma-bog.vercel.app/)
 
-## Cómo fluye el dato
+<p align="center">
+  <img src="docs/capturas/cuadros.png" alt="Vista de cuadros: semáforo por posición" width="100%">
+</p>
 
-```
-GitHub Actions (cada ~5 min)          rama "datos" del repo           Vercel
- login proveo -> extractor -> filtro -> data.json (1 solo commit) <- /api/data <- pantalla (cada 30 s)
-```
+| Mapa 2D | Detalle del mapa | Tooltip de escaleras |
+|---|---|---|
+| ![Vista de mapa](docs/capturas/mapa.png) | ![Detalle del mapa](docs/capturas/mapa-detalle.png) | ![Tooltip](docs/capturas/tooltip.png) |
 
-- `data.json` NO va a `main`: va a una rama aparte llamada `datos`, y siempre es un único commit que se reemplaza. El repo no crece y Vercel no redespliega cada 5 minutos (el plan gratis de Vercel permite 100 despliegues al día; 288 commits diarios lo romperían).
-- La pantalla no lee GitHub directamente: llama a `/api/data` en su propio dominio, y esa función lee GitHub con un token guardado en Vercel. El token nunca llega al navegador y funciona con repo público o privado.
-- Si `data.json` no cambió, el robot no hace commit.
+---
 
-## Paso a paso (una sola vez)
+## El problema
 
-### 1. GitHub
-1. Crear el repositorio y subir el contenido de esta carpeta (incluida la carpeta oculta `.github`).
-   En la web: *Add file > Upload files* y arrastrar todo. Si `.github` no se sube al arrastrar, crear el archivo a mano con *Add file > Create new file* y nombre `.github/workflows/actualizar_datos.yml`, pegando el contenido.
-2. *Settings > Secrets and variables > Actions > New repository secret*:
-   - `PROVEO_USER` = usuario de proveo
-   - `PROVEO_PASS` = contraseña de proveo
-3. *Actions > Actualizar datos de escaleras > Run workflow* para la primera corrida. Al terminar (verde) debe existir la rama `datos` con `data.json`.
+En las posiciones remotas de El Dorado los pasajeros suben y bajan por escalera, y muchas posiciones exigen **dos** escaleras (una por puerta). La flota se compone de carros escalera motorizados y escaleras de tiro, repartidos por toda la plataforma, y el CCO tenía que cruzar a mano tres fuentes de información:
 
-### 2. Token de lectura para Vercel
-GitHub > foto de perfil > *Settings > Developer settings > Personal access tokens > Fine-grained tokens > Generate new token*:
-- Repository access: *Only select repositories* > este repo.
-- Permissions > Repository > *Contents: Read-only*. Nada más.
-- Anotar la fecha de vencimiento: cuando venza, la pantalla mostrará "Error de conexión" hasta poner uno nuevo en Vercel.
+- dónde está cada escalera (GPS de la plataforma de flota),
+- qué vuelo está o va a llegar a cada posición,
+- qué regla aplica a cada posición (doble escalera, restringida, compartida).
 
-### 3. Vercel
-1. *Add New > Project* > importar el repo. Framework Preset: **Other**. No tocar Build ni Output (lo define `vercel.json`).
-2. *Environment Variables* (antes de darle Deploy, o después en *Settings* y redesplegar):
-   - `GITHUB_REPO` = `yeisson10/Escaleras_Talma_BOG`
-   - `GITHUB_TOKEN` = el token del paso 2
-3. Deploy. Abrir `https://<proyecto>.vercel.app/api/data`: debe mostrar el JSON. Luego abrir la raíz: la pantalla.
+Cuando hay un pico operativo, una escalera que falta se traduce en un avión que espera con los pasajeros a bordo. Este proyecto automatiza ese cruce de punta a punta, **sin intervención humana**, y lo muestra en una pantalla que se lee desde el otro lado de la sala.
 
-## Vuelos reales (FIS_STAND)
+## Qué hace
+
+- 🔄 Cada 5 minutos extrae la posición GPS de toda la flota y los vuelos asignados a cada posición.
+- 🧹 Clasifica las unidades: carros escalera A320 y escaleras de tiro entran, y los equipos para fuselaje ancho se excluyen.
+- 📐 Aplica las reglas operativas: doble escalera en las 100s, Echos y remotas 60–68; posiciones restringidas; posiciones compartidas (E6/E7, E8/E9, E15/E15A/E15B).
+- 📍 Asigna cada escalera a la posición más cercana con coordenadas de OpenStreetMap y de las áreas de la plataforma.
+- 🚦 Semáforo por posición (déficit / completa / restringida), alarma sonora con silencio, vista de tarjetas y mapa 2D sin scroll, y tema claro u oscuro según la hora de Colombia.
+- ⚙️ **Todo es parametrizable**: las reglas viven en `config_escaleras.json` y `public/config.js`, no en el código.
+
+## Stack tecnológico
+
+| Capa | Tecnología | Para qué |
+|---|---|---|
+| Extracción | **Python 3.12** · **Playwright** | Login SSO automatizado y captura del token de sesión desde el tráfico de red |
+| Tiempo real | **WebSockets** (`websocket-client`) | Suscripción al feed en vivo de vuelos por posición, con ping/pong |
+| Datos | **REST** (`requests`) · OpenStreetMap Overpass | Inventario de unidades, posición GPS, foto de vuelos y geometría de posiciones |
+| Orquestación | **GitHub Actions** · cron-job.org | Corrida cada 5 min, caché de Chromium y publicación versionada de datos |
+| Backend | **Vercel Serverless Functions** (Node.js) | `/api/data`: entrega el último `data.json` sin caché y sin exponer tokens |
+| Frontend | **HTML · CSS · JavaScript vanilla** · SVG | Pantalla de TV 24/7, sin frameworks ni dependencias |
+
+## Arquitectura
 
 ```
-proveo_extractor.py --fis 20      login -> unidades (REST) -> escucha 20 s el WebSocket liveFeed
-        │                         y guarda los mensajes FIS_STAND en unidades.json["fis_stand"]
-        ▼
-filtrar_escaleras.py              escaleras (igual que antes)
-        │  + fis_stand.py         FIS_STAND -> vuelos por posición (data.inbFlight / data.outbFlight),
-        │                         solo aerolíneas de vuelos_reales.solo_aerolineas (AV)
-        │  + fis_estado.json      vuelos de corridas anteriores (rama "datos")
-        │  + posiciones_bog.py    coordenadas de posiciones: manual > proveo > OpenStreetMap
-        ▼
-data.json                         posiciones[] con llegada/salida reales + escaleras por cercanía GPS
+                 ┌───────────────────────────────┐
+  cron-job.org ─▶│  GitHub Actions (cada 5 min)  │
+ (workflow_      │                               │
+  dispatch)      │  1. proveo_extractor.py       │
+                 │     Playwright ─ login SSO ───┼──▶  Plataforma de flota
+                 │     token de sesión           │     (REST + WebSocket)
+                 │     REST: unidades + GPS ◀────┼───  inventario, posiciones,
+                 │     WS:   vuelos por posición◀┼───  vuelos en vivo
+                 │                               │
+                 │  2. filtrar_escaleras.py      │
+                 │     + config_escaleras.json   │◀──  OpenStreetMap
+                 │     clasifica · reglas ·      │     (coordenadas posiciones)
+                 │     asigna por GPS            │
+                 │                               │
+                 │  3. git push -f ─▶ rama datos │  (1 solo commit: data.json)
+                 └───────────────────────────────┘
+                                 │
+                                 ▼
+                 ┌───────────────────────────────┐
+                 │  Vercel                       │
+                 │  /api/data  ──▶ GitHub API    │  token de solo lectura
+                 │  (no-store)     rama datos    │  en variables de entorno
+                 │  /public    ──▶ HTML/CSS/JS   │
+                 └───────────────────────────────┘
+                                 │  fetch cada 60 s
+                                 ▼
+                 ┌───────────────────────────────┐
+                 │  📺 Pantalla CCO (TV 24/7)     │
+                 │  tarjetas · mapa 2D · alarma  │
+                 └───────────────────────────────┘
 ```
 
-- Ya no hay simulación: `data.json` siempre trae `simulado: false`.
-- **Mapeo de campos** confirmado con el diagnóstico real (2026-12-13). Para revisar otro mensaje:
-  `python fis_stand.py --diagnostico 60` (en Colab, no en Actions: los logs son públicos).
-- **Coordenadas automáticas**: el robot baja de OpenStreetMap las posiciones de El Dorado
-  (`aeroway=parking_position`) y las guarda en la rama `datos` (se refrescan cada 7 días).
-  Para sacarlas de la capa del propio mapa de proveo: `python posiciones_bog.py --proveo` en Colab y
-  subir el `posiciones_coords.json` que genera a `proveo/`. `python posiciones_bog.py --revisar` lista
-  qué posiciones de las zonas tienen coordenadas y de dónde salen. Correcciones puntuales en
-  `vuelos_reales.coordenadas_manual`.
-- El WebSocket solo avisa cambios (1 FIS_STAND por minuto en la prueba real), por eso
-  `fis_estado.json` acumula: un vuelo se borra al off-block, 20 min después de su salida o tras 6 h sin noticias.
+**Decisiones de diseño**
+- **Los datos no viven en `main`.** Cada corrida reemplaza un único commit en la rama `datos`, así el historial no crece y Vercel no redespliega cada 5 minutos.
+- **El navegador nunca ve un token.** La pantalla llama a `/api/data` en su propio dominio y la función serverless es la que lee GitHub.
+- **Costo cero.** Todo corre en los planes gratuitos de GitHub Actions, Vercel y cron-job.org.
 
-## config.js de producción
+## Retos técnicos
 
-Ya viene puesto en `public/config.js`:
+### 1. Autenticación SSO automatizada
+La plataforma no expone una API pública con llave. El acceso pasa por un SSO que redirige con un token temporal en la URL, y la sesión útil llega en una **cabecera de respuesta**, no en una cookie ni como Bearer. Además, el SSO emite un primer token que la API rechaza con 401.
+**Solución:** Playwright inicia sesión con credenciales autorizadas (GitHub Secrets) y escucha el tráfico de red. Solo acepta el token que emite el dominio de la API y lo usa en las llamadas REST y en el WebSocket.
 
-```js
-datos: {
-  usar_mock: false,
-  fuente: /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "data.json" : "/api/data",
-  refresco_seg: 30,
-  vencidos_min: 15
-},
+### 2. Capturar un WebSocket que solo envía cambios
+El feed en vivo manda cientos de mensajes por minuto (GPS, estados, telemetría) y apenas unos pocos de vuelos por posición. Como solo envía **cambios**, una corrida de 20 s no ve los vuelos que no se movieron.
+**Solución:** se arranca con una foto completa por REST, se le suman los cambios del WebSocket (respondiendo ping/pong y detectando la sesión vencida) y el estado se acumula entre corridas en la rama `datos`.
+
+### 3. El cron de GitHub no es puntual
+El `schedule` de GitHub Actions es de mejor esfuerzo, y en producción pasó **más de 2 horas sin correr**, inaceptable para una pantalla operativa.
+**Solución:** cron-job.org dispara `workflow_dispatch` por la API de GitHub cada 5 minutos, y el `schedule` queda como respaldo. Un `concurrency` evita que dos corridas se pisen.
+
+### 4. Datos frescos sin caché ni redeploys
+Servir `data.json` como archivo estático exigía un redeploy por actualización y la CDN entregaba datos viejos.
+**Solución:** una función serverless lee la rama `datos` en cada petición, con `Cache-Control: no-store` en el navegador, la CDN y los proxies.
+
+### 5. Posiciones sin coordenadas
+La fuente de vuelos indica la posición por nombre, sin coordenadas.
+**Solución:** se resuelven en cascada: coordenadas manuales, OpenStreetMap (`aeroway=parking_position`) y por último áreas de la plataforma. Una escalera cuenta como asignada si está dentro de un radio configurable.
+
+### 6. UX para una TV que nadie toca
+Sin mouse ni scroll: todo cabe en una pantalla, el déficit parpadea en rojo y suena una alarma, la columna de faltantes es fija para que nada salte durante un turno de 10 horas, y el tema cambia solo según la hora.
+
+## Estructura del repositorio
+
+```
+.github/workflows/actualizar_datos.yml   Robot cada 5 min
+proveo/proveo_extractor.py               Login SSO + REST + WebSocket
+proveo/fis_stand.py                      Vuelos por posición (feed en vivo)
+proveo/posiciones_bog.py                 Coordenadas de posiciones (OSM / plataforma)
+proveo/filtrar_escaleras.py              Clasificación, reglas y asignación → data.json
+proveo/config_escaleras.json             ⚙️ Reglas operativas (editable)
+api/data.js                              Función Vercel /api/data
+public/                                  Pantalla CCO (HTML/CSS/JS vanilla)
+public/config.js                         ⚙️ Zonas, colores, umbrales, refresco
+docs/capturas/                           Capturas de pantalla para este README
 ```
 
-En Vercel lee `/api/data`; en el PC (`python -m http.server`) sigue leyendo el `data.json` local. `vencidos_min` sube de 5 a 15 porque el cron de GitHub se atrasa.
+## Instalación
 
-## Cosas que hay que saber
+### Requisitos
+- Python 3.12+
+- Credenciales autorizadas de la plataforma de flota
+- Cuentas gratuitas de GitHub, Vercel y cron-job.org (solo para desplegar)
 
-- **El cron no es puntual.** `*/5` es el mínimo de GitHub y en horas de mucha carga se atrasa 5–15 min o se salta corridas. La pantalla muestra "Última actualización" y avisa "datos desactualizados" pasados 15 min.
-- **Minutos de GitHub Actions.** En repo público son gratis e ilimitados. En repo privado el plan gratis trae ~2.000 min/mes y este robot gasta unos 8.600 (288 corridas/día de 1–2 min), así que se acabarían en la primera semana.
-- **Logs.** El extractor ya no imprime la URL de redirección (traía un token temporal) y GitHub tapa el token con `***` si llegara a aparecer.
-- **Rama `datos`.** No la borres ni la protejas: el robot la reescribe en cada corrida.
-- **Cambiar reglas de la pantalla**: editar `public/config.js` y subirlo a `main` (eso sí despliega en Vercel, una vez). **Cambiar clasificación de escaleras**: `proveo/config_escaleras.json` (lo usa la siguiente corrida, sin desplegar).
-- La carpeta maestra del diseño sigue siendo `cco/` del proyecto. Si cambia, copiar sus archivos a `public/` conservando el bloque `datos` de arriba.
+### 1. Ejecutar en local
+
+```bash
+git clone https://github.com/yeisson10/Escaleras_Talma_BOG.git
+cd Escaleras_Talma_BOG
+
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+playwright install chromium
+
+# Credenciales SOLO como variables de entorno (nunca en el código)
+export PROVEO_USER="tu_usuario"
+export PROVEO_PASS="tu_clave"
+
+cd proveo
+python proveo_extractor.py --out unidades.json --fis 20          # unidades + 20 s de feed en vivo
+python filtrar_escaleras.py unidades.json config_escaleras.json  # genera data.json
+
+# Ver la pantalla con los datos locales
+cp data.json ../public/ && cd ../public
+python -m http.server 8000    # abrir http://localhost:8000
+```
+
+> En `localhost` el frontend lee `data.json` directo; en producción usa `/api/data`.
+
+### 2. Desplegar (24/7, costo cero)
+
+1. **GitHub Secrets** (*Settings › Secrets and variables › Actions*): crea `PROVEO_USER` y `PROVEO_PASS`.
+2. **Token de lectura**: crea un *fine-grained token* con permiso **Contents: Read-only** sobre este repo.
+3. **Vercel**: importa el repo (Framework: *Other*, Output: `public`) y define las variables:
+   - `GITHUB_REPO` = `usuario/repositorio`
+   - `GITHUB_TOKEN` = token del paso 2
+4. **Primera corrida**: *Actions › Actualizar datos de escaleras › Run workflow*. Debe aparecer la rama `datos`.
+5. **Disparo puntual** (recomendado): en cron-job.org crea un job cada 5 min con
+   `POST https://api.github.com/repos/<usuario>/<repo>/actions/workflows/actualizar_datos.yml/dispatches`,
+   cabeceras `Authorization: Bearer <token con permiso Actions: write>` y `Accept: application/vnd.github+json`,
+   y cuerpo `{"ref":"main"}`.
+6. Abre `https://<tu-proyecto>.vercel.app` en la TV del CCO.
+
+### 3. Ajustar reglas sin tocar código
+- `proveo/config_escaleras.json`: qué unidades cuentan como escalera, qué posiciones llevan doble, cuáles son restringidas o compartidas, y radios y coordenadas.
+- `public/config.js`: zonas, colores, umbrales de alerta, refresco y tema.
+
+## Seguridad
+- Las credenciales solo existen en GitHub Secrets y en las variables de entorno de Vercel.
+- El token de sesión se enmascara en los logs (`::add-mask::`) y las URLs se imprimen sin parámetros.
+- El navegador nunca recibe un token y la pantalla tiene `noindex`.
+
+## Autor
+
+**Yeisson** · <!-- LINK: tu LinkedIn / portafolio -->
+Proyecto construido para el CCO de operaciones en tierra del Aeropuerto El Dorado, Bogotá.
