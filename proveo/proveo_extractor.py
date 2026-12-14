@@ -287,6 +287,11 @@ def main():
             print(f"/fis/stands: {n} registros")
         except Exception as e:
             print(f"Aviso: no se pudo leer /fis/stands ({type(e).__name__})", file=sys.stderr)
+        # Áreas del mapa (geocercas con polígono): de ahí salen coordenadas de posiciones
+        try:
+            data["areas"] = api(token, "api/areas")
+        except Exception as e:
+            print(f"Aviso: no se pudo leer /api/areas ({type(e).__name__})", file=sys.stderr)
         try:
             data["fis_stand"] = escuchar_fis(token, a.fis, crudo=a.fis_crudo)
         except Exception as e:
@@ -297,7 +302,7 @@ def main():
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
     print(f"Snapshot guardado en {a.out}")
-    print(json.dumps({k: describir(v) for k, v in data.items() if k not in ("capturado", "fis_stand", "fis_stands")},
+    print(json.dumps({k: describir(v) for k, v in data.items() if k not in ("capturado", "fis_stand", "fis_stands", "areas")},
                      ensure_ascii=False, indent=1)[:4000])
 
     if a.live:

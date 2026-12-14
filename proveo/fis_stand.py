@@ -186,12 +186,13 @@ def _tz(vr):
     return timezone(timedelta(hours=float(vr.get("utc_offset_si_sin_zona", -5))))
 
 
-# Mapeo confirmado con el diagnóstico real del 2026-12-13 (mensaje del 83, AV8509/AV8532).
+# Mapeo confirmado con el diagnóstico real del 2026-12-13 (mensaje del 83, AV8509/AV8532)
+# y con GET /fis/stands (posición en "stand", aeronave "acType", matrícula "reg").
 # Se usa cuando config_escaleras.json no trae "vuelos_reales.campos" (o le falta un campo).
 CAMPOS_DEFECTO = {
-    "posicion": ["data.pk.stand"],
-    "aeronave": ["data.inbFlight.aircraftType", "data.outbFlight.aircraftType"],
-    "matricula": ["data.inbFlight.registration", "data.outbFlight.registration"],
+    "posicion": ["data.pk.stand", "data.stand"],
+    "aeronave": ["data.inbFlight.aircraftType", "data.outbFlight.aircraftType", "data.acType"],
+    "matricula": ["data.inbFlight.registration", "data.outbFlight.registration", "data.reg"],
     "aerolinea_llegada": ["data.inbFlight.iataAirlineCode"],
     "vuelo_llegada": ["data.inbFlight.flightNumber"],
     "origen": ["data.inbFlight.origin"],
