@@ -299,8 +299,8 @@ window.CCO.ETQ = ETQ;
 function card(e){
   const v = e.v || {};
   const fila = (t, f, c) => f ? `<div class="fl"><span class="t">${t}</span><b>${esc(f.vuelo)}</b><span class="c">${esc(c)}</span><span class="h">${hm(f.hora)}</span></div>` : '';
-  const chip = e.estado === 'lib' && !e.asig ? '' : `<span class="esc" title="Escaleras asignadas / requeridas">${ICO_ESC}${e.asig}/${e.req}</span>`;
-  return `<article class="card s-${e.estado}" id="p-${esc(e.pos)}" title="${esc((v.escaleras || []).join(' · ') || 'Sin escaleras')}"
+  const chip = e.estado === 'lib' && !e.asig ? '' : `<span class="esc">${ICO_ESC}${e.asig}/${e.req}</span>`;
+  return `<article class="card s-${e.estado}" id="p-${esc(e.pos)}"
     aria-label="Posición ${esc(e.pos)}, ${ETQ[e.estado]}, escaleras ${e.asig} de ${e.req}"><div class="in">
     <div class="top"><span class="pos">${esc(e.pos)}${e.grupo ? `<small class="gr">${e.grupo.map(esc).join('·')}</small>` : ''}</span>${chip}</div>
     ${fila('Llega', v.llegada, v.llegada?.origen)}${fila('Sale', v.salida, v.salida?.destino)}
