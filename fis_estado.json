@@ -1,0 +1,846 @@
+{
+ "actualizado": "2026-12-27T00:06:22Z",
+ "posiciones": {
+  "73": {
+   "posicion": "73",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N740AV",
+   "llegada": {
+    "vuelo": "AV9719",
+    "origen": "SMR",
+    "hora": "2026-12-26T23:55:00Z"
+   },
+   "salida": {
+    "vuelo": "AV9322",
+    "destino": "MDE",
+    "hora": "2026-12-27T00:30:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "89": {
+   "posicion": "89",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N281AV",
+   "llegada": {
+    "vuelo": "AV9425",
+    "origen": "MTR",
+    "hora": "2026-12-26T23:04:00Z"
+   },
+   "salida": {
+    "vuelo": "AV9232",
+    "destino": "MDE",
+    "hora": "2026-12-27T01:30:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "34": {
+   "posicion": "34",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N958AV",
+   "llegada": {
+    "vuelo": "AV61",
+    "origen": "PTY",
+    "hora": "2026-12-26T22:36:00Z"
+   },
+   "salida": {
+    "vuelo": "AV34",
+    "destino": "GUA",
+    "hora": "2026-12-27T15:40:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "51": {
+   "posicion": "51",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N956AV",
+   "llegada": {
+    "vuelo": "AV29",
+    "origen": "MCO",
+    "hora": "2026-12-26T23:44:00Z"
+   },
+   "salida": {
+    "vuelo": "AV6",
+    "destino": "MIA",
+    "hora": "2026-12-27T01:05:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "80": {
+   "posicion": "80",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N955AV",
+   "llegada": {
+    "vuelo": "AV8515",
+    "origen": "VUP",
+    "hora": "2026-12-26T22:50:00Z"
+   },
+   "salida": {
+    "vuelo": "AV8463",
+    "destino": "CLO",
+    "hora": "2026-12-27T00:15:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "43": {
+   "posicion": "43",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "HK5390",
+   "llegada": {
+    "vuelo": "AV73",
+    "origen": "MEX",
+    "hora": "2026-12-26T23:57:00Z"
+   },
+   "salida": {
+    "vuelo": "AV109",
+    "destino": "MVD",
+    "hora": "2026-12-27T02:35:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "56": {
+   "posicion": "56",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N980AV",
+   "llegada": {
+    "vuelo": "AV385",
+    "origen": "SAL",
+    "hora": "2026-12-26T23:31:00Z"
+   },
+   "salida": {
+    "vuelo": "AV384",
+    "destino": "SAL",
+    "hora": "2026-12-27T00:40:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "29": {
+   "posicion": "29",
+   "aeronave": "B787",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N781AV",
+   "llegada": {
+    "vuelo": "AV19",
+    "origen": "BCN",
+    "hora": "2026-12-26T22:40:00Z"
+   },
+   "salida": {
+    "vuelo": "AV18",
+    "destino": "BCN",
+    "hora": "2026-12-27T21:05:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "45": {
+   "posicion": "45",
+   "aeronave": "B787",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N800AV",
+   "llegada": {
+    "vuelo": "AV86",
+    "origen": "GRU",
+    "hora": "2026-12-26T16:37:00Z"
+   },
+   "salida": {
+    "vuelo": "AV87",
+    "destino": "EZE",
+    "hora": "2026-12-27T02:30:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "A3": {
+   "posicion": "A3",
+   "aeronave": "A319",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N694AV",
+   "llegada": {
+    "vuelo": "AV9227",
+    "origen": "BOG",
+    "hora": "2026-07-05T16:59:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "A14": {
+   "posicion": "A14",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N748AV",
+   "llegada": {
+    "vuelo": "AV8383",
+    "origen": "PTY",
+    "hora": "2025-03-28T20:10:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "A10": {
+   "posicion": "A10",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N748AV",
+   "llegada": {
+    "vuelo": "AV8385",
+    "origen": "VVI",
+    "hora": "2025-03-29T13:15:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "A13": {
+   "posicion": "A13",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N944AV",
+   "llegada": {
+    "vuelo": "AV8373",
+    "origen": "AUA",
+    "hora": "2025-03-27T20:10:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "B5": {
+   "posicion": "B5",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "HK5424",
+   "llegada": {
+    "vuelo": "AV9294",
+    "origen": "PSO",
+    "hora": "2026-12-26T23:35:00Z"
+   },
+   "salida": {
+    "vuelo": "AV8593",
+    "destino": "BAQ",
+    "hora": "2026-12-27T01:00:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "A1": {
+   "posicion": "A1",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "HK5424",
+   "llegada": {
+    "vuelo": "AV8463",
+    "origen": "BOG",
+    "hora": "2026-09-07T02:27:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "A11": {
+   "posicion": "A11",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N944AV",
+   "llegada": {
+    "vuelo": "AV8384",
+    "origen": "GYE",
+    "hora": "2025-03-28T18:10:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "B7B": {
+   "posicion": "B7B",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N763AV",
+   "llegada": {
+    "vuelo": "AV8385",
+    "origen": "VVI",
+    "hora": "2025-03-27T12:10:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "D": {
+   "posicion": "D",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "HK5421",
+   "llegada": {
+    "vuelo": "AV8408",
+    "origen": "PEI",
+    "hora": "2025-03-30T22:52:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "AB": {
+   "posicion": "AB",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N411AV",
+   "llegada": {
+    "vuelo": "AV0095",
+    "origen": "TQO",
+    "hora": "2025-03-28T13:45:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "D11": {
+   "posicion": "D11",
+   "aeronave": "A319",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N519AV",
+   "llegada": {
+    "vuelo": "AV9701",
+    "origen": "EJA",
+    "hora": "2025-03-30T20:16:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "105": {
+   "posicion": "105",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N446AV",
+   "llegada": {
+    "vuelo": "AV4848",
+    "origen": "IBE",
+    "hora": "2026-12-26T23:12:00Z"
+   },
+   "salida": {
+    "vuelo": "AV8480",
+    "destino": "CTG",
+    "hora": "2026-12-27T01:00:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "82": {
+   "posicion": "82",
+   "aeronave": "ATR72",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "HK5292",
+   "llegada": {
+    "vuelo": "AV4827",
+    "origen": "VVC",
+    "hora": "2026-12-26T23:17:00Z"
+   },
+   "salida": {
+    "vuelo": "AV4859",
+    "destino": "NVA",
+    "hora": "2026-12-26T23:50:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "E1B": {
+   "posicion": "E1B",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "HK5410",
+   "llegada": {
+    "vuelo": "AV50",
+    "origen": "LIM",
+    "hora": "2026-12-26T19:48:00Z"
+   },
+   "salida": {
+    "vuelo": "AV254",
+    "destino": "YYZ",
+    "hora": "2026-12-27T05:05:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "107": {
+   "posicion": "107",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N481AV",
+   "llegada": {
+    "vuelo": "AV9354A",
+    "origen": "BOG",
+    "hora": "2026-12-26T13:31:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "101": {
+   "posicion": "101",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "HK5318",
+   "llegada": {
+    "vuelo": "AV8598",
+    "origen": "IPI",
+    "hora": "2026-12-26T20:22:00Z"
+   },
+   "salida": {
+    "vuelo": "AV8452",
+    "destino": "AXM",
+    "hora": "2026-12-27T01:10:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "66": {
+   "posicion": "66",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N963AV",
+   "llegada": {
+    "vuelo": "AV233",
+    "origen": "AUA",
+    "hora": "2026-12-26T23:20:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "68": {
+   "posicion": "68",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "HK5367",
+   "llegada": {
+    "vuelo": "AV93",
+    "origen": "CUR",
+    "hora": "2026-12-26T17:13:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "61": {
+   "posicion": "61",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N764AV",
+   "llegada": {
+    "vuelo": "AV35",
+    "origen": "GUA",
+    "hora": "2026-12-26T23:12:00Z"
+   },
+   "salida": {
+    "vuelo": "AV8556",
+    "destino": "CTG",
+    "hora": "2026-12-27T00:35:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "F6": {
+   "posicion": "F6",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N762AV",
+   "llegada": {
+    "vuelo": "AV199",
+    "origen": "YYZ",
+    "hora": "2026-11-01T10:41:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "16": {
+   "posicion": "16",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N477AV",
+   "llegada": {
+    "vuelo": "AV191",
+    "origen": "FLL",
+    "hora": "2026-06-02T02:12:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "12B": {
+   "posicion": "12B",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N416AV",
+   "llegada": {
+    "vuelo": "AV231",
+    "origen": "SJU",
+    "hora": "2026-12-26T23:09:00Z"
+   },
+   "salida": {
+    "vuelo": "AV",
+    "destino": "",
+    "hora": "2026-12-26T23:50:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "T12": {
+   "posicion": "T12",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "HCCJW",
+   "llegada": {
+    "vuelo": "AV9886",
+    "origen": "BOG",
+    "hora": "2026-06-01T04:32:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "4": {
+   "posicion": "4",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N948AV",
+   "llegada": {
+    "vuelo": "AV9268",
+    "origen": "BOG",
+    "hora": "2026-12-26T23:25:00Z"
+   },
+   "salida": {
+    "vuelo": "AV9303",
+    "destino": "BOG",
+    "hora": "2026-12-27T00:35:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "14B": {
+   "posicion": "14B",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N902AV",
+   "llegada": {
+    "vuelo": "AV657",
+    "origen": "SJO",
+    "hora": "2026-12-26T23:56:00Z"
+   },
+   "salida": {
+    "vuelo": "AV656",
+    "destino": "SJO",
+    "hora": "2026-12-27T01:10:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "18": {
+   "posicion": "18",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N207FR",
+   "llegada": {
+    "vuelo": "AV9368",
+    "origen": "BOG",
+    "hora": "2026-06-01T02:29:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "J3": {
+   "posicion": "J3",
+   "aeronave": "B787",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N784AV",
+   "llegada": {
+    "vuelo": "AV4900",
+    "origen": "BOG",
+    "hora": "2026-05-28T19:48:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "J2": {
+   "posicion": "J2",
+   "aeronave": "A319",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N519AV",
+   "llegada": {
+    "vuelo": "AV4909",
+    "origen": "BOG",
+    "hora": "2026-09-14T05:40:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "11A": {
+   "posicion": "11A",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "HK5319",
+   "llegada": {
+    "vuelo": "AV31",
+    "origen": "MIA",
+    "hora": "2026-05-25T04:21:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "10A": {
+   "posicion": "10A",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N980AV",
+   "llegada": {
+    "vuelo": "AVn980",
+    "origen": "BOG",
+    "hora": "2026-04-21T05:29:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "P1": {
+   "posicion": "P1",
+   "aeronave": "A319",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N266CT",
+   "llegada": {
+    "vuelo": "AV4912",
+    "origen": "BOG",
+    "hora": "2025-03-26T05:35:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "J4": {
+   "posicion": "J4",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "HCCTX",
+   "llegada": {
+    "vuelo": "AV9886",
+    "origen": "BOG",
+    "hora": "2026-03-16T04:28:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "B7": {
+   "posicion": "B7",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N567AV",
+   "llegada": {
+    "vuelo": "AV9295",
+    "origen": "PSO",
+    "hora": "2026-07-28T22:48:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "H1": {
+   "posicion": "H1",
+   "aeronave": "B787",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N781AV",
+   "llegada": {
+    "vuelo": "AV4912",
+    "origen": "BOG",
+    "hora": "2026-03-30T05:18:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "C7": {
+   "posicion": "C7",
+   "aeronave": "B787",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N800AV",
+   "llegada": {
+    "vuelo": "AV4920",
+    "origen": "BOG",
+    "hora": "2026-06-16T15:52:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "R17": {
+   "posicion": "R17",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "HK5320",
+   "llegada": {
+    "vuelo": "AV31",
+    "origen": "MIA",
+    "hora": "2026-06-09T03:52:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "D18A": {
+   "posicion": "D18A",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N958AV",
+   "llegada": {
+    "vuelo": "AV39",
+    "origen": "MIA",
+    "hora": "2026-06-07T01:13:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "R4": {
+   "posicion": "R4",
+   "aeronave": "A330",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "ECODR",
+   "llegada": {
+    "vuelo": "AV5555",
+    "origen": "BOG",
+    "hora": "2026-06-12T15:00:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "TWYJ": {
+   "posicion": "TWYJ",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N951AV",
+   "llegada": {
+    "vuelo": "AV4903",
+    "origen": "CLO",
+    "hora": "2026-11-11T21:33:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "MRO": {
+   "posicion": "MRO",
+   "aeronave": "B787",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N795AV",
+   "llegada": {
+    "vuelo": "AV4916",
+    "origen": "BOG",
+    "hora": "2026-11-15T20:55:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  },
+  "D16": {
+   "posicion": "D16",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "HK5320",
+   "llegada": {
+    "vuelo": "AV9439",
+    "origen": "MDE",
+    "hora": "2026-09-25T04:28:00Z"
+   },
+   "_visto": "2026-12-27T00:06:22Z"
+  }
+ },
+ "ultimo_fis": "2026-12-27T00:06:22Z"
+}
