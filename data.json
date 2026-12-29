@@ -1,0 +1,542 @@
+{
+ "generado": "2026-12-29T15:52:03Z",
+ "fuente": "proveo (escaleras reales) + FIS_STAND (vuelos reales)",
+ "simulado": false,
+ "vuelos_actualizados": "2026-12-29T15:52:03Z",
+ "asignacion": "gps",
+ "posiciones": [
+  {
+   "posicion": "50",
+   "escaleras": [
+    "TST 25"
+   ],
+   "en_camino": []
+  },
+  {
+   "posicion": "62",
+   "aeronave": "A320",
+   "en_posicion": true,
+   "transito_mixto": false,
+   "escaleras": [],
+   "en_camino": [],
+   "matricula": "N932AV",
+   "llegada": {
+    "vuelo": "AV8396",
+    "origen": "EZE",
+    "hora": "2026-12-29T02:24:00Z"
+   }
+  },
+  {
+   "posicion": "67",
+   "escaleras": [
+    "TST 23"
+   ],
+   "en_camino": []
+  },
+  {
+   "posicion": "78",
+   "escaleras": [
+    "TST 17"
+   ],
+   "en_camino": []
+  },
+  {
+   "posicion": "A4",
+   "escaleras": [
+    "LEA 058"
+   ],
+   "en_camino": []
+  },
+  {
+   "posicion": "A8",
+   "escaleras": [
+    "LEA 070"
+   ],
+   "en_camino": []
+  },
+  {
+   "posicion": "B1",
+   "escaleras": [
+    "LEA 076"
+   ],
+   "en_camino": []
+  },
+  {
+   "posicion": "B3",
+   "escaleras": [
+    "TST 21"
+   ],
+   "en_camino": []
+  },
+  {
+   "posicion": "D2",
+   "escaleras": [
+    "AESC 11"
+   ],
+   "en_camino": []
+  },
+  {
+   "posicion": "G3",
+   "escaleras": [
+    "TST 18"
+   ],
+   "en_camino": []
+  },
+  {
+   "posicion": "101",
+   "escaleras": [
+    "AESC 03"
+   ],
+   "en_camino": []
+  },
+  {
+   "posicion": "107",
+   "escaleras": [
+    "LEA 081"
+   ],
+   "en_camino": []
+  },
+  {
+   "posicion": "D14",
+   "escaleras": [
+    "AESC 006"
+   ],
+   "en_camino": []
+  },
+  {
+   "posicion": "VH101",
+   "escaleras": [
+    "AESC 10"
+   ],
+   "en_camino": []
+  },
+  {
+   "posicion": "VH102",
+   "escaleras": [
+    "TST 22",
+    "LEA 080"
+   ],
+   "en_camino": []
+  },
+  {
+   "posicion": "VH103",
+   "escaleras": [
+    "TST 16",
+    "AESC 09"
+   ],
+   "en_camino": []
+  }
+ ],
+ "unidades": [
+  {
+   "nombre": "TST 16",
+   "tipo": "carro",
+   "unitId": 179,
+   "lat": 4.69686,
+   "lon": -74.14594,
+   "ultima_senal": "2026-12-29 15:48:14 UTC",
+   "estado": "posicion",
+   "posicion": "VH103"
+  },
+  {
+   "nombre": "TST 17",
+   "tipo": "carro",
+   "unitId": 181,
+   "lat": 4.6991867,
+   "lon": -74.1459233,
+   "ultima_senal": "2026-12-29 15:46:27 UTC",
+   "estado": "posicion",
+   "posicion": "78"
+  },
+  {
+   "nombre": "TST 18",
+   "tipo": "carro",
+   "unitId": 180,
+   "lat": 4.713135,
+   "lon": -74.1665367,
+   "ultima_senal": "2026-12-29 00:06:43 UTC",
+   "estado": "posicion",
+   "posicion": "G3"
+  },
+  {
+   "nombre": "TST 19",
+   "tipo": "carro",
+   "unitId": 176,
+   "lat": 4.6942317,
+   "lon": -74.1427817,
+   "ultima_senal": "2026-12-29 15:49:11 UTC",
+   "estado": "base",
+   "posicion": null
+  },
+  {
+   "nombre": "TST 20",
+   "tipo": "carro",
+   "unitId": 183,
+   "lat": 4.69429,
+   "lon": -74.1426933,
+   "ultima_senal": "2026-12-29 05:20:11 UTC",
+   "estado": "base",
+   "posicion": null
+  },
+  {
+   "nombre": "TST 21",
+   "tipo": "carro",
+   "unitId": 172,
+   "lat": 4.70074,
+   "lon": -74.1426683,
+   "ultima_senal": "2026-12-29 15:48:47 UTC",
+   "estado": "posicion",
+   "posicion": "B3"
+  },
+  {
+   "nombre": "TST 22",
+   "tipo": "carro",
+   "unitId": 186,
+   "lat": 4.6965017,
+   "lon": -74.145525,
+   "ultima_senal": "2026-12-29 15:49:16 UTC",
+   "estado": "posicion",
+   "posicion": "VH102"
+  },
+  {
+   "nombre": "TST 23",
+   "tipo": "carro",
+   "unitId": 173,
+   "lat": 4.695195,
+   "lon": -74.1341483,
+   "ultima_senal": "2026-12-29 15:27:27 UTC",
+   "estado": "posicion",
+   "posicion": "67"
+  },
+  {
+   "nombre": "TST 24",
+   "tipo": "carro",
+   "unitId": 188,
+   "lat": 4.694255,
+   "lon": -74.1427517,
+   "ultima_senal": "2026-12-29 04:45:56 UTC",
+   "estado": "base",
+   "posicion": null
+  },
+  {
+   "nombre": "TST 25",
+   "tipo": "carro",
+   "unitId": 178,
+   "lat": 4.6976283,
+   "lon": -74.1379933,
+   "ultima_senal": "2026-12-29 15:46:35 UTC",
+   "estado": "posicion",
+   "posicion": "50"
+  },
+  {
+   "nombre": "AESC 006",
+   "tipo": "tiro",
+   "unitId": 1637,
+   "lat": 4.69857,
+   "lon": -74.1454917,
+   "ultima_senal": "2026-12-29 15:49:56 UTC",
+   "estado": "posicion",
+   "posicion": "D14"
+  },
+  {
+   "nombre": "AESC 01",
+   "tipo": "tiro",
+   "unitId": 1632,
+   "lat": 4.6869667,
+   "lon": -74.1351833,
+   "ultima_senal": "2026-12-29 14:10:34 UTC",
+   "estado": "base",
+   "posicion": null
+  },
+  {
+   "nombre": "AESC 02",
+   "tipo": "tiro",
+   "unitId": 1633,
+   "lat": 4.6942942,
+   "lon": -74.143295,
+   "ultima_senal": "2026-12-29 14:46:50 UTC",
+   "estado": "base",
+   "posicion": null
+  },
+  {
+   "nombre": "AESC 03",
+   "tipo": "tiro",
+   "unitId": 1634,
+   "lat": 4.6963933,
+   "lon": -74.1451,
+   "ultima_senal": "2026-12-29 15:11:08 UTC",
+   "estado": "posicion",
+   "posicion": "101"
+  },
+  {
+   "nombre": "AESC 04",
+   "tipo": "tiro",
+   "unitId": 1635,
+   "lat": 4.6947042,
+   "lon": -74.1431567,
+   "ultima_senal": "2026-10-27 08:21:49 UTC",
+   "estado": "base",
+   "posicion": null
+  },
+  {
+   "nombre": "AESC 05",
+   "tipo": "tiro",
+   "unitId": 1636,
+   "lat": 4.69415,
+   "lon": -74.141845,
+   "ultima_senal": "2025-04-25 22:49:06 UTC",
+   "estado": "base",
+   "posicion": null
+  },
+  {
+   "nombre": "AESC 07",
+   "tipo": "tiro",
+   "unitId": 1638,
+   "lat": 4.6980072,
+   "lon": -74.1430417,
+   "ultima_senal": "2026-12-29 15:37:52 UTC",
+   "estado": "base",
+   "posicion": null
+  },
+  {
+   "nombre": "AESC 08",
+   "tipo": "tiro",
+   "unitId": 1639,
+   "lat": 4.6944569,
+   "lon": -74.14344,
+   "ultima_senal": "2026-12-29 15:25:38 UTC",
+   "estado": "base",
+   "posicion": null
+  },
+  {
+   "nombre": "AESC 09",
+   "tipo": "tiro",
+   "unitId": 1640,
+   "lat": 4.6968217,
+   "lon": -74.1459883,
+   "ultima_senal": "2026-12-29 15:03:39 UTC",
+   "estado": "posicion",
+   "posicion": "VH103"
+  },
+  {
+   "nombre": "AESC 10",
+   "tipo": "tiro",
+   "unitId": 1641,
+   "lat": 4.6962478,
+   "lon": -74.1451417,
+   "ultima_senal": "2023-04-30 19:41:29 UTC",
+   "estado": "posicion",
+   "posicion": "VH101"
+  },
+  {
+   "nombre": "AESC 11",
+   "tipo": "tiro",
+   "unitId": 1642,
+   "lat": 4.6970947,
+   "lon": -74.1437583,
+   "ultima_senal": "2024-12-02 09:19:32 UTC",
+   "estado": "posicion",
+   "posicion": "D2"
+  },
+  {
+   "nombre": "AESC 12",
+   "tipo": "tiro",
+   "unitId": 1643,
+   "lat": 4.69421,
+   "lon": -74.1425667,
+   "ultima_senal": "2026-11-18 21:04:34 UTC",
+   "estado": "base",
+   "posicion": null
+  },
+  {
+   "nombre": "AESC 13",
+   "tipo": "tiro",
+   "unitId": 1644,
+   "lat": 4.6869222,
+   "lon": -74.1349167,
+   "ultima_senal": "2026-12-29 15:21:41 UTC",
+   "estado": "base",
+   "posicion": null
+  },
+  {
+   "nombre": "AESC 14",
+   "tipo": "tiro",
+   "unitId": 1645,
+   "lat": 4.6943639,
+   "lon": -74.143375,
+   "ultima_senal": "2026-12-28 10:56:31 UTC",
+   "estado": "base",
+   "posicion": null
+  },
+  {
+   "nombre": "AESC 15",
+   "tipo": "tiro",
+   "unitId": 1646,
+   "lat": 4.6925486,
+   "lon": -74.1402433,
+   "ultima_senal": "2026-11-17 11:24:12 UTC",
+   "estado": "base",
+   "posicion": null
+  },
+  {
+   "nombre": "AESC 16",
+   "tipo": "tiro",
+   "unitId": 1647,
+   "lat": 4.6962464,
+   "lon": -74.1371667,
+   "ultima_senal": "2026-12-29 15:33:51 UTC",
+   "estado": "base",
+   "posicion": null
+  },
+  {
+   "nombre": "AESC 17",
+   "tipo": "tiro",
+   "unitId": 1648,
+   "lat": 4.6959733,
+   "lon": -74.1371667,
+   "ultima_senal": "2026-12-29 15:19:45 UTC",
+   "estado": "base",
+   "posicion": null
+  },
+  {
+   "nombre": "AESC 18",
+   "tipo": "tiro",
+   "unitId": 1649,
+   "lat": 4.694255,
+   "lon": -74.1427733,
+   "ultima_senal": "2026-12-29 15:15:12 UTC",
+   "estado": "base",
+   "posicion": null
+  },
+  {
+   "nombre": "AESC 19",
+   "tipo": "tiro",
+   "unitId": 1650,
+   "lat": 4.6869786,
+   "lon": -74.1351733,
+   "ultima_senal": "2026-12-29 15:06:31 UTC",
+   "estado": "base",
+   "posicion": null
+  },
+  {
+   "nombre": "AESC 20",
+   "tipo": "tiro",
+   "unitId": 1651,
+   "lat": 4.6933211,
+   "lon": -74.141195,
+   "ultima_senal": "2023-07-06 06:16:27 UTC",
+   "estado": "base",
+   "posicion": null
+  },
+  {
+   "nombre": "LEA 058",
+   "tipo": "tiro",
+   "unitId": 400030,
+   "lat": 4.6984583,
+   "lon": -74.13985,
+   "ultima_senal": "2026-06-11 13:14:32 UTC",
+   "estado": "posicion",
+   "posicion": "A4"
+  },
+  {
+   "nombre": "LEA 059",
+   "tipo": "tiro",
+   "unitId": 400031,
+   "lat": 4.6959183,
+   "lon": -74.1369217,
+   "ultima_senal": "2026-12-29 15:34:00 UTC",
+   "estado": "base",
+   "posicion": null
+  },
+  {
+   "nombre": "LEA 069",
+   "tipo": "tiro",
+   "unitId": 400032,
+   "lat": 4.6865803,
+   "lon": -74.1353,
+   "ultima_senal": "2026-12-28 11:23:13 UTC",
+   "estado": "base",
+   "posicion": null
+  },
+  {
+   "nombre": "LEA 070",
+   "tipo": "tiro",
+   "unitId": 400033,
+   "lat": 4.697435,
+   "lon": -74.1387133,
+   "ultima_senal": "2026-06-05 19:35:44 UTC",
+   "estado": "posicion",
+   "posicion": "A8"
+  },
+  {
+   "nombre": "LEA 075",
+   "tipo": "tiro",
+   "unitId": 400034,
+   "lat": 4.6944128,
+   "lon": -74.1433667,
+   "ultima_senal": "2026-09-21 00:32:19 UTC",
+   "estado": "base",
+   "posicion": null
+  },
+  {
+   "nombre": "LEA 076",
+   "tipo": "tiro",
+   "unitId": 400035,
+   "lat": 4.7000133,
+   "lon": -74.1417883,
+   "ultima_senal": "2026-12-29 14:18:42 UTC",
+   "estado": "posicion",
+   "posicion": "B1"
+  },
+  {
+   "nombre": "LEA 077",
+   "tipo": "tiro",
+   "unitId": 400036,
+   "lat": 4.6869564,
+   "lon": -74.1351883,
+   "ultima_senal": "2026-12-29 14:23:51 UTC",
+   "estado": "base",
+   "posicion": null
+  },
+  {
+   "nombre": "LEA 078",
+   "tipo": "tiro",
+   "unitId": 400037,
+   "lat": 4.694465,
+   "lon": -74.1434733,
+   "ultima_senal": "2026-12-29 03:55:28 UTC",
+   "estado": "base",
+   "posicion": null
+  },
+  {
+   "nombre": "LEA 079",
+   "tipo": "tiro",
+   "unitId": 400038,
+   "lat": 4.6960467,
+   "lon": -74.13676,
+   "ultima_senal": "2026-12-29 15:34:43 UTC",
+   "estado": "base",
+   "posicion": null
+  },
+  {
+   "nombre": "LEA 080",
+   "tipo": "tiro",
+   "unitId": 400039,
+   "lat": 4.6965278,
+   "lon": -74.1457117,
+   "ultima_senal": "2026-12-29 14:55:31 UTC",
+   "estado": "posicion",
+   "posicion": "VH102"
+  },
+  {
+   "nombre": "LEA 081",
+   "tipo": "tiro",
+   "unitId": 400040,
+   "lat": 4.6978161,
+   "lon": -74.1468667,
+   "ultima_senal": "2026-12-29 13:53:21 UTC",
+   "estado": "posicion",
+   "posicion": "107"
+  }
+ ]
+}
